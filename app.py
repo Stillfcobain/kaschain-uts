@@ -98,9 +98,8 @@ def pendek(h):
 # ---------------------------------------------------------------
 # Login
 # ---------------------------------------------------------------
-USERS = {
-    "bendahara": {"hash": sha("bendahara123"), "role": "Bendahara"},
-    "anggota": {"hash": sha("anggota123"), "role": "Anggota"},
+        user_data = USERS.get(username.strip().lower())
+        if user_data and user_data["hash"] == sha(password.strip()):
 }
 
 if "login" not in st.session_state:
