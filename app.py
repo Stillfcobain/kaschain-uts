@@ -111,9 +111,9 @@ if st.session_state.login is None:
     username = st.text_input("Username")
     password = st.text_input("Password", type="password")
     if st.button("Masuk", type="primary"):
-        user_data = USERS.get(username)
-        if user_data and user_data["hash"] == sha(password):
-            st.session_state.login = {"nama": username, "role": user_data["role"]}
+        user_data = USERS.get(username.strip().lower())
+        if user_data and user_data["hash"] == sha(password.strip()):
+            st.session_state.login = {"nama": username.strip().lower(), "role": user_data["role"]}
             st.rerun()
         else:
             st.error("Username atau password salah")
