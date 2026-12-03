@@ -6,7 +6,7 @@ import pandas as pd
 from datetime import datetime, date
 
 # ==========================================
-# KONFIGURASI HALAMAN & CUSTOM CSS
+# KONFIGURASI HALAMAN & STYLING MODERN
 # ==========================================
 st.set_page_config(
     page_title="KasChain Explorer | Blockchain Financial Ledger",
@@ -17,175 +17,312 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-/* Latar belakang utama & tipografi */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 3rem;
-    max-width: 1280px;
+    max-width: 1320px;
 }
 
-/* Header Banner Gradasi */
-.hero-banner {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
-    padding: 1.8rem 2rem;
-    border-radius: 16px;
-    color: #ffffff;
+/* Sembunyikan menu bawaan Streamlit agar terlihat seperti web mandiri */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+
+/* Hero Header */
+.hero-wrap {
+    background: radial-gradient(circle at top right, #1d4ed8 0%, #0f172a 55%, #020617 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 20px;
+    padding: 2rem 2.25rem;
     margin-bottom: 1.5rem;
-    box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.hero-badge {
-    display: inline-block;
-    background: rgba(56, 189, 248, 0.2);
-    border: 1px solid #38bdf8;
-    color: #bae6fd;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.6rem;
-}
-.hero-title {
-    font-size: 2rem;
-    font-weight: 800;
-    margin: 0;
-    letter-spacing: -0.02em;
-    color: #ffffff;
-}
-.hero-subtitle {
-    font-size: 0.95rem;
-    color: #e0f2fe;
-    margin-top: 0.35rem;
-    margin-bottom: 0;
-}
-
-/* Kartu Metrik KPI */
-.kpi-card {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 14px;
-    padding: 1.1rem 1.25rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-.kpi-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    opacity: 0.75;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 0.3rem;
-}
-.kpi-value {
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin: 0;
-}
-.kpi-blue { color: #0284c7; }
-.kpi-green { color: #16a34a; }
-.kpi-red { color: #dc2626; }
-
-/* Kartu Blok Blockchain */
-.chain-card {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(128, 128, 128, 0.25);
-    border-left: 5px solid #0284c7;
-    border-radius: 12px;
-    padding: 1.2rem 1.4rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-.chain-card.genesis {
-    border-left: 5px solid #8b5cf6;
-}
-.chain-card.invalid {
-    border-left: 5px solid #ef4444;
-    border-color: rgba(239, 68, 68, 0.5);
-}
-.card-header {
+    color: #f8fafc;
+    box-shadow: 0 20px 35px -15px rgba(15, 23, 42, 0.45);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.85rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    gap: 1.25rem;
 }
-.block-title {
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(14, 165, 233, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+}
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px #22c55e;
+}
+.hero-h1 {
+    font-size: 2.15rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    line-height: 1.15;
+}
+.hero-desc {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    margin: 0.5rem 0 0 0;
+    max-width: 650px;
+}
+.hero-meta-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    padding: 0.9rem 1.2rem;
+    font-size: 0.82rem;
+    color: #e2e8f0;
+    min-width: 220px;
+}
+.hero-meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.22rem 0;
+}
+.hero-meta-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: #38bdf8;
+}
+
+/* KPI Cards */
+.metric-box {
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px;
+    padding: 1.15rem 1.35rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.metric-box:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+}
+.metric-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.45rem;
+}
+.metric-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.72;
+}
+.metric-icon {
     font-size: 1.1rem;
+}
+.metric-num {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.metric-sub {
+    font-size: 0.76rem;
+    opacity: 0.65;
+    margin-top: 0.25rem;
+}
+.c-sky { color: #0284c7; }
+.c-emerald { color: #16a34a; }
+.c-rose { color: #e11d48; }
+
+/* Live Hash Preview Box */
+.live-hash-panel {
+    background: rgba(2, 132, 199, 0.07);
+    border: 1px dashed rgba(2, 132, 199, 0.45);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.5rem;
+}
+.live-hash-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0284c7;
+    margin-bottom: 0.35rem;
+}
+.live-hash-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    word-break: break-all;
+    opacity: 0.9;
+}
+
+/* Blockchain Explorer Cards */
+.blk-card {
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 16px;
+    padding: 1.3rem 1.5rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    position: relative;
+}
+.blk-card.is-genesis {
+    border-top: 4px solid #8b5cf6;
+}
+.blk-card.is-valid-in {
+    border-top: 4px solid #16a34a;
+}
+.blk-card.is-valid-out {
+    border-top: 4px solid #e11d48;
+}
+.blk-card.is-corrupt {
+    border: 2px solid #ef4444;
+    background: rgba(239, 68, 68, 0.05);
+}
+.blk-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.blk-id-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.blk-num-badge {
+    background: #0f172a;
+    color: #38bdf8;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.blk-name {
+    font-size: 1.08rem;
     font-weight: 800;
 }
-.pill-genesis {
-    background: rgba(139, 92, 246, 0.15);
-    color: #8b5cf6;
-    border: 1px solid rgba(139, 92, 246, 0.4);
-    padding: 0.2rem 0.65rem;
+.blk-time {
+    font-size: 0.77rem;
+    opacity: 0.68;
+}
+.status-tag {
+    padding: 0.28rem 0.75rem;
     border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-.pill-in {
-    background: rgba(22, 163, 74, 0.15);
-    color: #16a34a;
-    border: 1px solid rgba(22, 163, 74, 0.4);
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-.pill-out {
-    background: rgba(220, 38, 38, 0.15);
-    color: #dc2626;
-    border: 1px solid rgba(220, 38, 38, 0.4);
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-.trx-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 0.9rem;
-    font-size: 0.9rem;
-}
-.trx-item span {
-    display: block;
     font-size: 0.75rem;
-    opacity: 0.7;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+.tag-genesis {
+    background: rgba(139, 92, 246, 0.14);
+    color: #8b5cf6;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+}
+.tag-in {
+    background: rgba(22, 163, 74, 0.14);
+    color: #16a34a;
+    border: 1px solid rgba(22, 163, 74, 0.35);
+}
+.tag-out {
+    background: rgba(225, 29, 72, 0.14);
+    color: #e11d48;
+    border: 1px solid rgba(225, 29, 72, 0.35);
+}
+.tag-err {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+}
+.blk-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.25rem;
+    margin-bottom: 1.05rem;
+}
+.detail-cell label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.65;
     margin-bottom: 0.15rem;
 }
-.hash-box {
-    background: rgba(15, 23, 42, 0.06);
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 8px;
-    padding: 0.65rem 0.85rem;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.78rem;
-    word-break: break-all;
-    line-height: 1.5;
+.detail-cell div {
+    font-size: 0.94rem;
+    font-weight: 600;
 }
-.hash-label {
+.crypto-panel {
+    background: rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 0.75rem 0.95rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.65;
+}
+.crypto-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.35rem;
+}
+.crypto-row:last-child {
+    margin-bottom: 0;
+}
+.crypto-key {
+    font-size: 0.68rem;
     font-weight: 700;
-    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
 }
-.chain-connector {
-    text-align: center;
-    padding: 0.35rem 0;
-    font-size: 0.78rem;
+.crypto-val {
+    word-break: break-all;
+}
+.link-bridge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
     font-weight: 700;
     color: #0284c7;
-    letter-spacing: 0.04em;
+}
+.link-line {
+    height: 18px;
+    width: 2px;
+    background: linear-gradient(to bottom, #38bdf8, #0284c7);
 }
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==========================================
-# FUNGSI INTI BLOCKCHAIN (SHA-256 & JSON)
+# LOGIKA INTI BLOCKCHAIN (SHA-256 & JSON)
 # ==========================================
 def hitung_sha256(index: int, timestamp: str, data: dict, previous_hash: str) -> str:
-    """Mengonversi blok menjadi string JSON terurut lalu menghasilkan hash SHA-256 (64 karakter)."""
     blok_objek = {
         "index": index,
         "timestamp": timestamp,
@@ -197,15 +334,11 @@ def hitung_sha256(index: int, timestamp: str, data: dict, previous_hash: str) ->
 
 
 def buat_genesis_block() -> dict:
-    """Membuat Block 0 (Genesis Block) sebagai fondasi awal rantai."""
     index = 0
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    data = {
-        "info": "Genesis Block – Inisialisasi Buku Besar KasChain"
-    }
+    data = {"info": "Genesis Block – Inisialisasi Sistem KasChain"}
     previous_hash = "0" * 64
     current_hash = hitung_sha256(index, timestamp, data, previous_hash)
-
     return {
         "index": index,
         "timestamp": timestamp,
@@ -216,15 +349,12 @@ def buat_genesis_block() -> dict:
 
 
 def tambah_blok_baru(data_transaksi: dict):
-    """Menambahkan blok baru yang terhubung secara kriptografis ke blok sebelumnya."""
     rantai = st.session_state.blockchain
     blok_sebelumnya = rantai[-1]
-
     index = len(rantai)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     previous_hash = blok_sebelumnya["current_hash"]
     current_hash = hitung_sha256(index, timestamp, data_transaksi, previous_hash)
-
     rantai.append({
         "index": index,
         "timestamp": timestamp,
@@ -235,55 +365,61 @@ def tambah_blok_baru(data_transaksi: dict):
 
 
 def cek_integritas_rantai(rantai: list) -> tuple[bool, str, set]:
-    """Memvalidasi seluruh blok dan mengembalikan daftar indeks blok yang bermasalah."""
     blok_rusak = set()
     pesan_error = ""
-
     for i in range(len(rantai)):
         blok = rantai[i]
-        hash_hitung_ulang = hitung_sha256(
+        hash_ulang = hitung_sha256(
             blok["index"],
             blok["timestamp"],
             blok["data"],
             blok["previous_hash"]
         )
-
-        if blok["current_hash"] != hash_hitung_ulang:
+        if blok["current_hash"] != hash_ulang:
             blok_rusak.add(i)
             if not pesan_error:
-                pesan_error = f"Manipulasi terdeteksi pada BLOCK {blok['index']}! Hash aktual tidak sesuai dengan isi data."
-
+                pesan_error = f"PERINGATAN: Isi data pada BLOCK {blok['index']} telah diubah! Hash SHA-256 tidak cocok."
         if i > 0 and blok["previous_hash"] != rantai[i - 1]["current_hash"]:
             blok_rusak.add(i)
             if not pesan_error:
-                pesan_error = f"Rantai terputus antara BLOCK {i - 1} dan BLOCK {i}!"
-
+                pesan_error = f"PERINGATAN: Rantai terputus antara BLOCK {i - 1} dan BLOCK {i}!"
     if blok_rusak:
         return False, pesan_error, blok_rusak
-    return True, "Terverifikasi Aman: Seluruh blok asli & rantai hash terhubung sempurna.", set()
+    return True, "Valid & Terkunci: Seluruh blok terverifikasi asli dengan SHA-256.", set()
 
 
-def format_rupiah(nominal: int) -> str:
+def format_rp(nominal: int) -> str:
     return f"Rp{nominal:,.0f}".replace(",", ".")
 
 
-# Inisialisasi State
 if "blockchain" not in st.session_state:
     st.session_state.blockchain = [buat_genesis_block()]
 
 
 # ==========================================
-# HEADER BANNER & KPI DASHBOARD
+# HERO BANNER
 # ==========================================
-st.markdown("""
-<div class="hero-banner">
-<div class="hero-badge">● SHA-256 CRYPTOGRAPHIC LEDGER ACTIVE</div>
-<h1 class="hero-title">⛓️ KasChain – Blockchain Explorer</h1>
-<p class="hero-subtitle">Sistem Pencatatan & Audit Arus Kas Transparan Berbasis Teknologi Blockchain (Python & Streamlit)</p>
+latest_hash_short = st.session_state.blockchain[-1]["current_hash"][:14] + "..."
+
+st.markdown(f"""
+<div class="hero-wrap">
+<div>
+<div class="hero-pill"><span class="pulse-dot"></span> SHA-256 IMMUTABLE LEDGER</div>
+<h1 class="hero-h1">⛓️ KasChain Explorer</h1>
+<p class="hero-desc">Platform pencatatan arus kas berbasis struktur blok kriptografi untuk transparansi, auditabilitas, dan integritas data keuangan.</p>
+</div>
+<div class="hero-meta-box">
+<div class="hero-meta-row"><span>Algoritma</span><span class="hero-meta-val">SHA-256</span></div>
+<div class="hero-meta-row"><span>Format Blok</span><span class="hero-meta-val">JSON / UTF-8</span></div>
+<div class="hero-meta-row"><span>Latest Hash</span><span class="hero-meta-val">{latest_hash_short}</span></div>
+</div>
 </div>
 """, unsafe_allow_html=True)
 
-# Kalkulasi Saldo
+
+# ==========================================
+# RINGKASAN METRIK KEUANGAN (KPI)
+# ==========================================
 total_masuk = sum(
     b["data"].get("jumlah_uang", 0)
     for b in st.session_state.blockchain[1:]
@@ -295,95 +431,125 @@ total_keluar = sum(
     if b["data"].get("jenis_transaksi") == "Uang Keluar"
 )
 saldo_akhir = total_masuk - total_keluar
+jumlah_trx = len(st.session_state.blockchain) - 1
 
-k1, k2, k3, k4 = st.columns(4)
-with k1:
+m1, m2, m3, m4 = st.columns(4)
+with m1:
     st.markdown(f"""
-<div class="kpi-card">
-<div class="kpi-label">Total Blok Rantai</div>
-<div class="kpi-value kpi-blue">{len(st.session_state.blockchain)} Blok</div>
+<div class="metric-box">
+<div class="metric-top"><span class="metric-title">Panjang Rantai</span><span class="metric-icon">📦</span></div>
+<div class="metric-num c-sky">{len(st.session_state.blockchain)} Blok</div>
+<div class="metric-sub">1 Genesis + {jumlah_trx} Transaksi</div>
 </div>
 """, unsafe_allow_html=True)
-with k2:
+with m2:
     st.markdown(f"""
-<div class="kpi-card">
-<div class="kpi-label">Total Uang Masuk</div>
-<div class="kpi-value kpi-green">{format_rupiah(total_masuk)}</div>
+<div class="metric-box">
+<div class="metric-top"><span class="metric-title">Total Uang Masuk</span><span class="metric-icon">📈</span></div>
+<div class="metric-num c-emerald">{format_rp(total_masuk)}</div>
+<div class="metric-sub">Akumulasi kas masuk</div>
 </div>
 """, unsafe_allow_html=True)
-with k3:
+with m3:
     st.markdown(f"""
-<div class="kpi-card">
-<div class="kpi-label">Total Uang Keluar</div>
-<div class="kpi-value kpi-red">{format_rupiah(total_keluar)}</div>
+<div class="metric-box">
+<div class="metric-top"><span class="metric-title">Total Uang Keluar</span><span class="metric-icon">📉</span></div>
+<div class="metric-num c-rose">{format_rp(total_keluar)}</div>
+<div class="metric-sub">Akumulasi pengeluaran</div>
 </div>
 """, unsafe_allow_html=True)
-with k4:
+with m4:
     st.markdown(f"""
-<div class="kpi-card">
-<div class="kpi-label">Saldo Kas Bersih</div>
-<div class="kpi-value">{format_rupiah(saldo_akhir)}</div>
+<div class="metric-box">
+<div class="metric-top"><span class="metric-title">Saldo Kas Bersih</span><span class="metric-icon">💰</span></div>
+<div class="metric-num">{format_rp(saldo_akhir)}</div>
+<div class="metric-sub">Selisih masuk & keluar</div>
 </div>
 """, unsafe_allow_html=True)
 
 st.write("")
 
-# ==========================================
-# LAYOUT UTAMA (FORM KIRI | EXPLORER KANAN)
-# ==========================================
-kolom_kiri, kolom_kanan = st.columns([1, 1.75], gap="large")
 
-with kolom_kiri:
+# ==========================================
+# AREA KERJA UTAMA (KIRI: INPUT | KANAN: EXPLORER)
+# ==========================================
+col_input, col_main = st.columns([1.05, 1.85], gap="large")
+
+with col_input:
     with st.container(border=True):
-        st.subheader("📝 Input Transaksi Baru")
-        st.caption("Setiap transaksi akan di-hash menggunakan SHA-256 dan dikunci ke dalam blok baru.")
+        st.subheader("📝 Tambah Transaksi ke Blok")
+        st.caption("Isi formulir transaksi. Sistem memvalidasi input sebelum membentuk blok baru.")
 
-        nomor_otomatis = f"TRX{len(st.session_state.blockchain):03d}"
+        next_idx = len(st.session_state.blockchain)
+        default_id = f"TRX{next_idx:03d}"
 
-        with st.form("form_transaksi", clear_on_submit=True):
-            id_transaksi = st.text_input("ID Transaksi", value=nomor_otomatis, placeholder="Contoh: TRX001")
-            nama_pengguna = st.text_input("Nama Pengguna", placeholder="Contoh: Andi")
+        id_transaksi = st.text_input("ID Transaksi", value=default_id, placeholder="Contoh: TRX001")
+        nama_pengguna = st.text_input("Nama Pengguna", placeholder="Contoh: Andi")
+        c_f1, c_f2 = st.columns(2)
+        with c_f1:
             jenis_transaksi = st.selectbox("Jenis Transaksi", ["Uang Masuk", "Uang Keluar"])
-            jumlah_uang = st.number_input("Jumlah Uang (Rp)", min_value=0, step=1000, value=10000)
-            tanggal_transaksi = st.date_input("Tanggal Transaksi", value=date.today())
-            keterangan = st.text_area("Keterangan", placeholder="Contoh: Pembelian Spidol / Kas Mingguan", height=80)
+        with c_f2:
+            jumlah_uang = st.number_input("Jumlah (Rp)", min_value=0, step=1000, value=10000)
+        tanggal_transaksi = st.date_input("Tanggal Transaksi", value=date.today())
+        keterangan = st.text_input("Keterangan", placeholder="Contoh: Setoran kas / Pembelian Spidol")
 
-            submit = st.form_submit_button("⛏️ Tambang & Simpan Blok", use_container_width=True, type="primary")
+        # Live SHA-256 Preview saat mengetik
+        preview_data = {
+            "id_transaksi": id_transaksi.strip().upper(),
+            "nama_pengguna": nama_pengguna.strip(),
+            "jenis_transaksi": jenis_transaksi,
+            "jumlah_uang": int(jumlah_uang),
+            "tanggal_transaksi": str(tanggal_transaksi),
+            "keterangan": keterangan.strip()
+        }
+        preview_hash = hitung_sha256(
+            next_idx,
+            datetime.now().strftime("%Y-%m-%d %H:%M"),
+            preview_data,
+            st.session_state.blockchain[-1]["current_hash"]
+        )
 
-            if submit:
-                id_clean = id_transaksi.strip().upper()
-                nama_clean = nama_pengguna.strip()
-                ket_clean = keterangan.strip()
-                id_terdaftar = [b["data"].get("id_transaksi", "") for b in st.session_state.blockchain[1:]]
+        st.markdown(f"""
+<div class="live-hash-panel">
+<div class="live-hash-title">⚡ Live SHA-256 Preview (Block #{next_idx})</div>
+<div class="live-hash-code">{preview_hash}</div>
+</div>
+""", unsafe_allow_html=True)
 
-                if not id_clean:
-                    st.error("ID Transaksi tidak boleh kosong.")
-                elif id_clean in id_terdaftar:
-                    st.error(f"ID '{id_clean}' sudah digunakan. Gunakan ID lain.")
-                elif not nama_clean:
-                    st.error("Nama Pengguna wajib diisi.")
-                elif jumlah_uang <= 0:
-                    st.error("Jumlah Uang harus lebih dari Rp0.")
-                elif not ket_clean:
-                    st.error("Keterangan transaksi wajib diisi.")
-                else:
-                    tambah_blok_baru({
-                        "id_transaksi": id_clean,
-                        "nama_pengguna": nama_clean,
-                        "jenis_transaksi": jenis_transaksi,
-                        "jumlah_uang": int(jumlah_uang),
-                        "tanggal_transaksi": str(tanggal_transaksi),
-                        "keterangan": ket_clean
-                    })
-                    st.toast(f"Blok baru untuk {id_clean} berhasil ditambahkan!", icon="✅")
-                    st.rerun()
+        st.write("")
+        if st.button("⛏️ Proses & Kunci ke Blockchain", type="primary", use_container_width=True):
+            id_clean = id_transaksi.strip().upper()
+            nama_clean = nama_pengguna.strip()
+            ket_clean = keterangan.strip()
+            existing_ids = [b["data"].get("id_transaksi", "") for b in st.session_state.blockchain[1:]]
 
-    # Panel Kontrol & Ekspor JSON
+            if not id_clean:
+                st.error("ID Transaksi wajib diisi.")
+            elif id_clean in existing_ids:
+                st.error(f"ID '{id_clean}' sudah tercatat di rantai blok.")
+            elif not nama_clean:
+                st.error("Nama Pengguna wajib diisi.")
+            elif jumlah_uang <= 0:
+                st.error("Jumlah Uang harus lebih dari Rp0.")
+            elif not ket_clean:
+                st.error("Keterangan transaksi wajib diisi.")
+            else:
+                tambah_blok_baru({
+                    "id_transaksi": id_clean,
+                    "nama_pengguna": nama_clean,
+                    "jenis_transaksi": jenis_transaksi,
+                    "jumlah_uang": int(jumlah_uang),
+                    "tanggal_transaksi": str(tanggal_transaksi),
+                    "keterangan": ket_clean
+                })
+                st.toast(f"Blok #{next_idx} ({id_clean}) berhasil dikunci!", icon="⛓️")
+                st.rerun()
+
     with st.container(border=True):
-        st.markdown("**⚡ Kontrol Cepat & Ekspor**")
-        c_btn1, c_btn2 = st.columns(2)
-        with c_btn1:
-            if st.button("📥 Contoh Soal", use_container_width=True, help="Isi otomatis dengan data contoh KasChain"):
+        st.markdown("**🎛️ Simulasi Cepat & Ekspor Ledger**")
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("📥 Data Contoh Soal", use_container_width=True):
                 st.session_state.blockchain = [buat_genesis_block()]
                 sampel = [
                     {
@@ -414,155 +580,213 @@ with kolom_kiri:
                 for item in sampel:
                     tambah_blok_baru(item)
                 st.rerun()
-
-        with c_btn2:
-            if st.button("🔄 Reset Rantai", use_container_width=True, help="Kembalikan ke Genesis Block saja"):
+        with b2:
+            if st.button("🔄 Reset ke Genesis", use_container_width=True):
                 st.session_state.blockchain = [buat_genesis_block()]
                 st.rerun()
 
-        json_ledger = json.dumps(st.session_state.blockchain, indent=2, ensure_ascii=False)
         st.download_button(
-            label="💾 Unduh Ledger (.JSON)",
-            data=json_ledger,
-            file_name="kaschain_ledger.json",
+            label="💾 Unduh Data Blockchain (.JSON)",
+            data=json.dumps(st.session_state.blockchain, indent=2, ensure_ascii=False),
+            file_name="kaschain_blockchain.json",
             mime="application/json",
             use_container_width=True
         )
 
 
-with kolom_kanan:
-    is_valid, pesan_status, indeks_rusak = cek_integritas_rantai(st.session_state.blockchain)
-
+with col_main:
+    is_valid, status_msg, corrupt_indices = cek_integritas_rantai(st.session_state.blockchain)
     if is_valid:
-        st.success(f"🛡️ {pesan_status}")
+        st.success(f"🛡️ {status_msg}")
     else:
-        st.error(f"🚨 {pesan_status}")
+        st.error(f"🚨 {status_msg}")
 
-    tab_explorer, tab_analisis, tab_keamanan = st.tabs([
-        "⛓️ Blockchain Explorer",
-        "📊 Grafik & Laporan Kas",
-        "🧪 Lab Uji Keamanan"
+    tab1, tab2, tab3 = st.tabs([
+        "⛓️ Visualisasi Rantai Blok",
+        "📊 Grafik & Laporan Keuangan",
+        "🧪 Lab Uji Integritas (Hack Simulation)"
     ])
 
-    # TAB 1: VISUALISASI RANTAI BLOK
-    with tab_explorer:
-        kata_kunci = st.text_input("🔍 Cari Blok (ketik ID Transaksi, Nama, atau Keterangan)", placeholder="Kosongkan untuk menampilkan semua blok...")
+    # TAB 1: EXPLORER
+    with tab1:
+        f_col1, f_col2 = st.columns([2, 1])
+        with f_col1:
+            search_query = st.text_input("🔍 Cari Blok", placeholder="Cari ID, nama pengguna, atau keterangan...")
+        with f_col2:
+            filter_jenis = st.selectbox("Filter Tipe", ["Semua Blok", "Uang Masuk", "Uang Keluar"])
 
-        rantai_tampil = st.session_state.blockchain
-        if kata_kunci.strip():
-            q = kata_kunci.strip().lower()
-            rantai_tampil = [
-                b for b in st.session_state.blockchain
-                if q in json.dumps(b).lower()
-            ]
+        filtered_chain = []
+        for b in st.session_state.blockchain:
+            if filter_jenis != "Semua Blok":
+                if b["index"] == 0 or b["data"].get("jenis_transaksi") != filter_jenis:
+                    continue
+            if search_query.strip():
+                if search_query.strip().lower() not in json.dumps(b).lower():
+                    continue
+            filtered_chain.append(b)
 
-        if not rantai_tampil:
-            st.warning("Tidak ada blok yang cocok dengan kata kunci pencarian.")
+        if not filtered_chain:
+            st.info("Tidak ada blok yang sesuai dengan filter pencarian.")
 
-        for idx_list, blok in enumerate(rantai_tampil):
+        for pos, blok in enumerate(filtered_chain):
             idx = blok["index"]
-            rusak = idx in indeks_rusak
+            is_corrupt = idx in corrupt_indices
 
             if idx == 0:
-                kelas_kartu = "chain-card genesis"
-                judul = "BLOCK 0 – Genesis Block"
-                badge = '<span class="pill-genesis">GENESIS BLOCK</span>'
-                isi_html = f'<div style="margin-bottom:0.8rem; font-size:0.92rem;">{html.escape(blok["data"]["info"])}</div>'
+                card_cls = "blk-card is-corrupt" if is_corrupt else "blk-card is-genesis"
+                title_txt = "Genesis Block"
+                tag_html = '<span class="status-tag tag-genesis">INITIAL BLOCK</span>'
+                body_html = f'<div style="margin-bottom:0.9rem; font-size:0.92rem; opacity:0.85;">{html.escape(blok["data"]["info"])}</div>'
             else:
                 d = blok["data"]
-                id_trx = html.escape(d.get("id_transaksi", "-"))
-                nama = html.escape(d.get("nama_pengguna", "-"))
-                jenis = d.get("jenis_transaksi", "-")
-                jumlah = format_rupiah(d.get("jumlah_uang", 0))
-                tgl = html.escape(d.get("tanggal_transaksi", "-"))
-                ket = html.escape(d.get("keterangan", "-"))
+                id_t = html.escape(d.get("id_transaksi", "-"))
+                nama_t = html.escape(d.get("nama_pengguna", "-"))
+                jenis_t = d.get("jenis_transaksi", "-")
+                jml_t = format_rp(d.get("jumlah_uang", 0))
+                tgl_t = html.escape(d.get("tanggal_transaksi", "-"))
+                ket_t = html.escape(d.get("keterangan", "-"))
 
-                kelas_kartu = "chain-card invalid" if rusak else "chain-card"
-                judul = f"BLOCK {idx} – {id_trx}"
-                badge = (
-                    '<span class="pill-in">▲ UANG MASUK</span>'
-                    if jenis == "Uang Masuk"
-                    else '<span class="pill-out">▼ UANG KELUAR</span>'
-                )
+                if is_corrupt:
+                    card_cls = "blk-card is-corrupt"
+                    tag_html = '<span class="status-tag tag-err">⚠️ DATA DIMANIPULASI</span>'
+                elif jenis_t == "Uang Masuk":
+                    card_cls = "blk-card is-valid-in"
+                    tag_html = '<span class="status-tag tag-in">▲ UANG MASUK</span>'
+                else:
+                    card_cls = "blk-card is-valid-out"
+                    tag_html = '<span class="status-tag tag-out">▼ UANG KELUAR</span>'
 
-                isi_html = f"""
-<div class="trx-grid">
-<div class="trx-item"><span>Nama Pengguna</span><strong>{nama}</strong></div>
-<div class="trx-item"><span>Nominal Transaksi</span><strong>{jumlah}</strong></div>
-<div class="trx-item"><span>Tanggal</span><strong>{tgl}</strong></div>
-<div class="trx-item"><span>Keterangan</span><strong>{ket}</strong></div>
+                title_txt = f"Transaksi {id_t}"
+                body_html = f"""
+<div class="blk-details">
+<div class="detail-cell"><label>Nama Pengguna</label><div>{nama_t}</div></div>
+<div class="detail-cell"><label>Jumlah Dana</label><div>{jml_t}</div></div>
+<div class="detail-cell"><label>Tanggal Transaksi</label><div>{tgl_t}</div></div>
+<div class="detail-cell"><label>Keterangan</label><div>{ket_t}</div></div>
 </div>
 """
 
             st.markdown(f"""
-<div class="{kelas_kartu}">
-<div class="card-header">
+<div class="{card_cls}">
+<div class="blk-head">
+<div class="blk-id-group">
+<span class="blk-num-badge">BLOCK #{idx}</span>
 <div>
-<div class="block-title">{judul}</div>
-<div style="font-size:0.78rem; opacity:0.7;">🕒 Timestamp: {blok['timestamp']}</div>
+<div class="blk-name">{title_txt}</div>
+<div class="blk-time">🕒 {blok['timestamp']}</div>
 </div>
-<div>{badge}</div>
 </div>
-{isi_html}
-<div class="hash-box">
-<div><span class="hash-label">Previous Hash :</span> {blok['previous_hash']}</div>
-<div><span class="hash-label">Current Hash  :</span> {blok['current_hash']}</div>
+<div>{tag_html}</div>
+</div>
+{body_html}
+<div class="crypto-panel">
+<div class="crypto-row">
+<span class="crypto-key">Previous Hash</span>
+<span class="crypto-val">{blok['previous_hash']}</span>
+</div>
+<div class="crypto-row">
+<span class="crypto-key">Current Hash (SHA-256)</span>
+<span class="crypto-val">{blok['current_hash']}</span>
+</div>
 </div>
 </div>
 """, unsafe_allow_html=True)
 
-            # Tampilkan konektor rantai antarblok
-            if idx_list < len(rantai_tampil) - 1:
-                st.markdown('<div class="chain-connector">⬇️ TERHUBUNG VIA HASH SHA-256 ⬇️</div>', unsafe_allow_html=True)
+            if pos < len(filtered_chain) - 1:
+                st.markdown("""
+<div class="link-bridge">
+<div class="link-line"></div>
+<span>LINKED BY SHA-256</span>
+<div class="link-line"></div>
+</div>
+""", unsafe_allow_html=True)
 
-    # TAB 2: GRAFIK & TABEL LAPORAN
-    with tab_analisis:
+    # TAB 2: ANALISIS & GRAFIK
+    with tab2:
         if len(st.session_state.blockchain) <= 1:
-            st.info("Belum ada data transaksi. Tambahkan transaksi atau klik **Contoh Soal** untuk melihat grafik.")
+            st.info("Tambahkan transaksi atau klik **Data Contoh Soal** untuk menampilkan grafik arus kas.")
         else:
-            st.markdown("**Perbandingan Arus Kas (Uang Masuk vs Uang Keluar)**")
-            df_ringkasan = pd.DataFrame({
-                "Kategori": ["Uang Masuk", "Uang Keluar"],
-                "Total (Rp)": [total_masuk, total_keluar]
-            }).set_index("Kategori")
-            st.bar_chart(df_ringkasan, color="#0284c7", height=260)
+            g1, g2 = st.columns(2)
+            with g1:
+                st.markdown("**Perbandingan Masuk vs Keluar**")
+                df_bar = pd.DataFrame({
+                    "Kategori": ["Uang Masuk", "Uang Keluar"],
+                    "Nominal": [total_masuk, total_keluar]
+                }).set_index("Kategori")
+                st.bar_chart(df_bar, color="#0284c7", height=240)
 
-            st.markdown("**Tabel Rekapitulasi Transaksi Tercatat**")
-            baris_tabel = []
+            with g2:
+                st.markdown("**Tren Pertumbuhan Saldo Kas**")
+                saldo_berjalan = 0
+                titik_saldo = [{"Blok": "Block 0", "Saldo": 0}]
+                for b in st.session_state.blockchain[1:]:
+                    d = b["data"]
+                    if d["jenis_transaksi"] == "Uang Masuk":
+                        saldo_berjalan += d["jumlah_uang"]
+                    else:
+                        saldo_berjalan -= d["jumlah_uang"]
+                    titik_saldo.append({"Blok": f"Block {b['index']}", "Saldo": saldo_berjalan})
+                df_line = pd.DataFrame(titik_saldo).set_index("Blok")
+                st.area_chart(df_line, color="#16a34a", height=240)
+
+            st.markdown("**Buku Besar Transaksi (Ledger Table)**")
+            rows = []
             for b in st.session_state.blockchain[1:]:
                 d = b["data"]
-                baris_tabel.append({
-                    "Block": f"#{b['index']}",
-                    "ID Transaksi": d["id_transaksi"],
+                rows.append({
+                    "Blok": f"BLOCK {b['index']}",
+                    "ID": d["id_transaksi"],
                     "Tanggal": d["tanggal_transaksi"],
-                    "Nama": d["nama_pengguna"],
+                    "Pengguna": d["nama_pengguna"],
                     "Jenis": d["jenis_transaksi"],
-                    "Jumlah (Rp)": d["jumlah_uang"],
+                    "Jumlah": format_rp(d["jumlah_uang"]),
                     "Keterangan": d["keterangan"],
-                    "Hash (12 Digit Awal)": b["current_hash"][:12] + "..."
+                    "SHA-256 Hash": b["current_hash"]
                 })
-            st.dataframe(pd.DataFrame(baris_tabel), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
-    # TAB 3: SIMULASI MANIPULASI DATA
-    with tab_keamanan:
-        st.markdown("### Simulasi Uji Immutability (Anti-Manipulasi)")
+    # TAB 3: LAB UJI KEAMANAN
+    with tab3:
+        st.markdown("### Simulasi Tamper Detection (Avalanche Effect SHA-256)")
         st.write(
-            "Salah satu keunggulan utama blockchain adalah sifat *tamper-evident*. "
-            "Jika seseorang mencoba mengubah nominal transaksi pada blok yang sudah tersimpan, "
-            "hasil kalkulasi **SHA-256** akan berubah drastis dan sistem langsung mendeteksi kecurangan."
+            "Ubah nominal salah satu blok secara paksa untuk membuktikan bahwa **1 perubahan kecil pada data** "
+            "akan menghasilkan hash SHA-256 yang sama sekali berbeda dan langsung terdeteksi tidak valid."
         )
 
         if len(st.session_state.blockchain) <= 1:
-            st.warning("Tambahkan minimal 1 transaksi terlebih dahulu untuk melakukan simulasi manipulasi data.")
+            st.warning("Minimal harus ada 1 blok transaksi untuk melakukan simulasi.")
         else:
-            with st.container(border=True):
-                target_blok = st.selectbox(
-                    "Pilih Blok yang Ingin Dimanipulasi",
-                    options=[b["index"] for b in st.session_state.blockchain[1:]],
-                    format_func=lambda x: f"BLOCK {x} ({st.session_state.blockchain[x]['data']['id_transaksi']} - {st.session_state.blockchain[x]['data']['nama_pengguna']})"
-                )
-                nominal_baru = st.number_input("Ubah Jumlah Uang Secara Ilegal Menjadi (Rp)", min_value=0, value=999000, step=1000)
+            target_idx = st.selectbox(
+                "Pilih Blok Target",
+                options=[b["index"] for b in st.session_state.blockchain[1:]],
+                format_func=lambda i: f"BLOCK {i} — {st.session_state.blockchain[i]['data']['id_transaksi']} ({st.session_state.blockchain[i]['data']['nama_pengguna']})"
+            )
+            blok_pilih = st.session_state.blockchain[target_idx]
+            nominal_edit = st.number_input(
+                "Ubah Nominal Transaksi Menjadi (Rp)",
+                min_value=0,
+                value=int(blok_pilih["data"]["jumlah_uang"]),
+                step=1000
+            )
 
-                if st.button("⚠️ Jalankan Simulasi Manipulasi Data", type="primary"):
-                    st.session_state.blockchain[target_blok]["data"]["jumlah_uang"] = int(nominal_baru)
-                    st.rerun()
+            # Simulasi perbandingan hash secara langsung
+            data_simulasi = dict(blok_pilih["data"])
+            data_simulasi["jumlah_uang"] = int(nominal_edit)
+            hash_baru_simulasi = hitung_sha256(
+                blok_pilih["index"],
+                blok_pilih["timestamp"],
+                data_simulasi,
+                blok_pilih["previous_hash"]
+            )
+
+            c_h1, c_h2 = st.columns(2)
+            with c_h1:
+                st.caption("Hash Asli Tersimpan di Blok:")
+                st.code(blok_pilih["current_hash"], language="text")
+            with c_h2:
+                st.caption("Hash Baru Jika Data Diubah:")
+                st.code(hash_baru_simulasi, language="text")
+
+            if st.button("⚠️ Terapkan Perubahan Ilegal ke Blok", type="primary"):
+                st.session_state.blockchain[target_idx]["data"]["jumlah_uang"] = int(nominal_edit)
+                st.rerun()
