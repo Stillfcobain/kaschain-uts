@@ -170,6 +170,44 @@ footer {visibility: hidden;}
 .c-emerald { color: #16a34a; }
 .c-rose { color: #e11d48; }
 
+/* Auth & User Status Banner */
+.auth-header-box {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(15, 23, 42, 0.06));
+    border: 1px solid rgba(2, 132, 199, 0.3);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.85rem;
+}
+.auth-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin: 0 0 0.2rem 0;
+}
+.auth-sub {
+    font-size: 0.78rem;
+    opacity: 0.78;
+    margin: 0;
+}
+.user-active-card {
+    background: rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(22, 163, 74, 0.35);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.user-active-name {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #16a34a;
+}
+.user-active-role {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
 /* Live Hash Preview Box */
 .live-hash-panel {
     background: rgba(2, 132, 199, 0.07);
@@ -373,13 +411,18 @@ footer {visibility: hidden;}
 
 
 # ==========================================
-# LOGIKA INTI BLOCKCHAIN (SHA-256, JSON & PoW)
+# FUNGSI AUTENTIKASI & BLOCKCHAIN (SHA-256)
 # ==========================================
-DIFFICULTY_PREFIX = "00"  # Simulasi Proof-of-Work ringan (hash diawali '00')
+DIFFICULTY_PREFIX = "00"
+
+
+def hash_password(password: str) -> str:
+    """Mengenkripsi password akun menggunakan SHA-256."""
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
 
 def hitung_sha256(index: int, timestamp: str, data: dict, previous_hash: str, nonce: int = 0) -> str:
-    """Mengonversi atribut blok menjadi string JSON terurut lalu menghasilkan hash SHA-256 (64 karakter)."""
+    """Mengonversi atribut blok menjadi JSON terurut lalu menghasilkan hash SHA-256 (64 karakter)."""
     blok_objek = {
         "index": index,
         "timestamp": timestamp,
@@ -392,7 +435,7 @@ def hitung_sha256(index: int, timestamp: str, data: dict, previous_hash: str, no
 
 
 def mine_blok(index: int, timestamp: str, data: dict, previous_hash: str) -> tuple[int, str]:
-    """Mencari nilai nonce sehingga hash SHA-256 memenuhi target Proof-of-Work ('00...')."""
+    """Mencari nilai nonce agar hash SHA-256 diawali '00' (Simulasi Proof-of-Work)."""
     nonce = 0
     while True:
         candidate_hash = hitung_sha256(index, timestamp, data, previous_hash, nonce)
@@ -402,7 +445,7 @@ def mine_blok(index: int, timestamp: str, data: dict, previous_hash: str) -> tup
 
 
 def buat_genesis_block() -> dict:
-    """Membuat Block 0 (Genesis Block) sebagai blok pertama."""
+    """Membuat Block 0 (Genesis Block) sebagai fondasi awal rantai."""
     index = 0
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     data = {"info": "Genesis Block – Inisialisasi Buku Besar KasChain"}
@@ -419,7 +462,7 @@ def buat_genesis_block() -> dict:
 
 
 def tambah_blok_baru(data_transaksi: dict):
-    """Menambang dan menambahkan blok transaksi baru yang terhubung ke blok sebelumnya."""
+    """Menambang dan menambahkan blok baru yang terhubung ke blok sebelumnya."""
     rantai = st.session_state.blockchain
     blok_sebelumnya = rantai[-1]
     index = len(rantai)
@@ -437,7 +480,7 @@ def tambah_blok_baru(data_transaksi: dict):
 
 
 def cek_integritas_rantai(rantai: list) -> tuple[bool, str, set]:
-    """Memeriksa integritas seluruh blok dan keterkaitan hash dari Block 0 hingga akhir."""
+    """Memvalidasi seluruh blok dan keterkaitan hash dari Block 0 hingga blok terakhir."""
     blok_rusak = set()
     pesan_error = ""
     for i in range(len(rantai)):
@@ -481,21 +524,37 @@ def format_rp(nominal: int) -> str:
     return f"Rp{nominal:,.0f}".replace(",", ".")
 
 
+# Inisialisasi Session State
 if "blockchain" not in st.session_state:
     st.session_state.blockchain = [buat_genesis_block()]
+
+if "users_db" not in st.session_state:
+    st.session_state.users_db = {
+        "gibran": {
+            "nama": "Gibran Ahmad",
+            "role": "Bendahara Utama",
+            "password_hash": hash_password("247006")
+        },
+        "demo": {
+            "nama": "Operator Demo",
+            "role": "Bendahara Kas",
+            "password_hash": hash_password("demo123")
+        }
+    }
+
+if "current_user" not in st.session_state:
+    st.session_state.current_user = None
 
 
 # ==========================================
 # HERO BANNER & IDENTITAS MAHASISWA
 # ==========================================
-latest_hash_short = st.session_state.blockchain[-1]["current_hash"][:14] + "..."
-
-st.markdown(f"""
+st.markdown("""
 <div class="hero-wrap">
 <div class="hero-left">
 <div class="hero-pill"><span class="pulse-dot"></span> SHA-256 + PROOF-OF-WORK LEDGER</div>
 <h1 class="hero-h1">⛓️ KasChain Explorer</h1>
-<p class="hero-desc">Aplikasi pencatatan dan audit arus kas berbasis teknologi Blockchain dengan validasi kontrol saldo bisnis, konsensus Proof-of-Work ringan, dan verifikasi integritas SHA-256.</p>
+<p class="hero-desc">Sistem pencatatan dan audit arus kas berbasis teknologi Blockchain dengan akses transparan bagi publik serta otorisasi Bendahara terenkripsi SHA-256 untuk pencatatan blok baru.</p>
 </div>
 <div class="student-card">
 <div class="student-card-header">📋 Identitas Pengembang & Mata Kuliah</div>
@@ -553,91 +612,197 @@ st.write("")
 
 
 # ==========================================
-# AREA KERJA UTAMA (KIRI: INPUT | KANAN: EXPLORER)
+# AREA KERJA UTAMA (KIRI: AUTH/INPUT | KANAN: EXPLORER)
 # ==========================================
-col_input, col_main = st.columns([1.05, 1.85], gap="large")
+col_input, col_main = st.columns([1.08, 1.82], gap="large")
 
 with col_input:
-    with st.container(border=True):
-        st.subheader("📝 Input Transaksi Baru")
-        st.caption("Sistem memeriksa kelengkapan data dan kecukupan saldo sebelum menambang blok baru.")
+    # ------------------------------------------
+    # JIKA BELUM LOGIN -> TAMPILKAN PANEL LOGIN / DAFTAR
+    # ------------------------------------------
+    if st.session_state.current_user is None:
+        with st.container(border=True):
+            st.markdown("""
+<div class="auth-header-box">
+<div class="auth-title">🔐 Otorisasi Bendahara / Operator</div>
+<p class="auth-sub">Mode saat ini: <strong>Public Viewer (Read-Only)</strong>. Silakan masuk atau daftar akun untuk mencatat transaksi baru ke blockchain.</p>
+</div>
+""", unsafe_allow_html=True)
 
-        next_idx = len(st.session_state.blockchain)
-        default_id = f"TRX{next_idx:03d}"
+            # Tombol 1-Klik untuk Demo / Pengujian Dosen
+            if st.button("⚡ Login Akun Demo (1-Klik)", type="primary", use_container_width=True):
+                st.session_state.current_user = {
+                    "username": "gibran",
+                    "nama": "Gibran Ahmad",
+                    "role": "Bendahara Utama"
+                }
+                st.toast("Berhasil masuk sebagai Gibran Ahmad (Bendahara Utama)!", icon="🔓")
+                st.rerun()
 
-        id_transaksi = st.text_input("ID Transaksi", value=default_id, placeholder="Contoh: TRX001")
-        nama_pengguna = st.text_input("Nama Pengguna", placeholder="Contoh: Andi")
-        c_f1, c_f2 = st.columns(2)
-        with c_f1:
-            jenis_transaksi = st.selectbox("Jenis Transaksi", ["Uang Masuk", "Uang Keluar"])
-        with c_f2:
-            jumlah_uang = st.number_input("Jumlah (Rp)", min_value=0, step=1000, value=10000)
-        tanggal_transaksi = st.date_input("Tanggal Transaksi", value=date.today())
-        keterangan = st.text_input("Keterangan", placeholder="Contoh: Setoran kas / Pembelian Spidol")
+            tab_login, tab_daftar = st.tabs(["🔑 Masuk (Login)", "📝 Daftar Akun"])
 
-        # Live SHA-256 Preview saat mengetik
-        preview_data = {
-            "id_transaksi": id_transaksi.strip().upper(),
-            "nama_pengguna": nama_pengguna.strip(),
-            "jenis_transaksi": jenis_transaksi,
-            "jumlah_uang": int(jumlah_uang),
-            "tanggal_transaksi": str(tanggal_transaksi),
-            "keterangan": keterangan.strip()
-        }
-        preview_hash = hitung_sha256(
-            next_idx,
-            datetime.now().strftime("%Y-%m-%d %H:%M"),
-            preview_data,
-            st.session_state.blockchain[-1]["current_hash"],
-            0
-        )
+            with tab_login:
+                with st.form("form_login"):
+                    login_user = st.text_input("Username", placeholder="Contoh: gibran atau demo")
+                    login_pass = st.text_input("Password", type="password", placeholder="Masukkan password")
+                    btn_login = st.form_submit_button("Masuk ke Panel Input", use_container_width=True)
 
-        st.markdown(f"""
+                    if btn_login:
+                        uname = login_user.strip().lower()
+                        if uname in st.session_state.users_db:
+                            akun = st.session_state.users_db[uname]
+                            if akun["password_hash"] == hash_password(login_pass):
+                                st.session_state.current_user = {
+                                    "username": uname,
+                                    "nama": akun["nama"],
+                                    "role": akun["role"]
+                                }
+                                st.toast(f"Selamat datang, {akun['nama']}!", icon="🔓")
+                                st.rerun()
+                            else:
+                                st.error("❌ Password salah.")
+                        else:
+                            st.error("❌ Username tidak ditemukan. Silakan daftar akun terlebih dahulu.")
+
+                st.caption("Akun bawaan: `gibran` / `247006` atau `demo` / `demo123`")
+
+            with tab_daftar:
+                with st.form("form_register", clear_on_submit=True):
+                    reg_nama = st.text_input("Nama Lengkap", placeholder="Contoh: Andi Pratama")
+                    reg_user = st.text_input("Username Baru", placeholder="Contoh: andi01")
+                    reg_role = st.selectbox("Jabatan / Peran", ["Bendahara", "Admin Keuangan", "Auditor"])
+                    reg_pass = st.text_input("Password Baru", type="password", placeholder="Minimal 4 karakter")
+                    btn_reg = st.form_submit_button("Daftar & Aktifkan Akun", use_container_width=True)
+
+                    if btn_reg:
+                        u_baru = reg_user.strip().lower()
+                        n_baru = reg_nama.strip()
+                        if not n_baru or not u_baru:
+                            st.error("❌ Nama Lengkap dan Username wajib diisi.")
+                        elif " " in u_baru:
+                            st.error("❌ Username tidak boleh mengandung spasi.")
+                        elif u_baru in st.session_state.users_db:
+                            st.error(f"❌ Username '{u_baru}' sudah terdaftar.")
+                        elif len(reg_pass) < 4:
+                            st.error("❌ Password minimal 4 karakter.")
+                        else:
+                            st.session_state.users_db[u_baru] = {
+                                "nama": n_baru,
+                                "role": reg_role,
+                                "password_hash": hash_password(reg_pass)
+                            }
+                            st.session_state.current_user = {
+                                "username": u_baru,
+                                "nama": n_baru,
+                                "role": reg_role
+                            }
+                            st.toast(f"Akun '{u_baru}' berhasil dibuat & otomatis login!", icon="✅")
+                            st.rerun()
+
+    # ------------------------------------------
+    # JIKA SUDAH LOGIN -> TAMPILKAN FORM INPUT TRANSAKSI
+    # ------------------------------------------
+    else:
+        user_aktif = st.session_state.current_user
+        with st.container(border=True):
+            st.markdown(f"""
+<div class="user-active-card">
+<div>
+<div class="user-active-name">🟢 {html.escape(user_aktif['nama'])}</div>
+<div class="user-active-role">Peran: {html.escape(user_aktif['role'])} (@{html.escape(user_aktif['username'])})</div>
+</div>
+</div>
+""", unsafe_allow_html=True)
+
+            if st.button("🚪 Keluar (Logout)", use_container_width=True):
+                st.session_state.current_user = None
+                st.toast("Anda telah keluar dari mode Bendahara.", icon="🔒")
+                st.rerun()
+
+            st.divider()
+            st.subheader("📝 Input Transaksi Baru")
+            st.caption("Sistem memeriksa kelengkapan data dan kecukupan saldo sebelum menambang blok baru.")
+
+            next_idx = len(st.session_state.blockchain)
+            default_id = f"TRX{next_idx:03d}"
+
+            id_transaksi = st.text_input("ID Transaksi", value=default_id, placeholder="Contoh: TRX001")
+            nama_pengguna = st.text_input("Nama Pengguna", value=user_aktif["nama"], placeholder="Contoh: Andi")
+            c_f1, c_f2 = st.columns(2)
+            with c_f1:
+                jenis_transaksi = st.selectbox("Jenis Transaksi", ["Uang Masuk", "Uang Keluar"])
+            with c_f2:
+                jumlah_uang = st.number_input("Jumlah (Rp)", min_value=0, step=1000, value=10000)
+            tanggal_transaksi = st.date_input("Tanggal Transaksi", value=date.today())
+            keterangan = st.text_input("Keterangan", placeholder="Contoh: Setoran kas / Pembelian Spidol")
+
+            # Live SHA-256 Preview saat mengetik
+            preview_data = {
+                "id_transaksi": id_transaksi.strip().upper(),
+                "nama_pengguna": nama_pengguna.strip(),
+                "jenis_transaksi": jenis_transaksi,
+                "jumlah_uang": int(jumlah_uang),
+                "tanggal_transaksi": str(tanggal_transaksi),
+                "keterangan": keterangan.strip(),
+                "dicatat_oleh": user_aktif["username"]
+            }
+            preview_hash = hitung_sha256(
+                next_idx,
+                datetime.now().strftime("%Y-%m-%d %H:%M"),
+                preview_data,
+                st.session_state.blockchain[-1]["current_hash"],
+                0
+            )
+
+            st.markdown(f"""
 <div class="live-hash-panel">
 <div class="live-hash-title">⚡ Live SHA-256 Fingerprint Preview (Block #{next_idx})</div>
 <div class="live-hash-code">{preview_hash}</div>
 </div>
 """, unsafe_allow_html=True)
 
-        st.write("")
-        if st.button("⛏️ Tambang & Kunci ke Blockchain", type="primary", use_container_width=True):
-            id_clean = id_transaksi.strip().upper()
-            nama_clean = nama_pengguna.strip()
-            ket_clean = keterangan.strip()
-            existing_ids = [b["data"].get("id_transaksi", "") for b in st.session_state.blockchain[1:]]
+            st.write("")
+            if st.button("⛏️ Tambang & Kunci ke Blockchain", type="primary", use_container_width=True):
+                id_clean = id_transaksi.strip().upper()
+                nama_clean = nama_pengguna.strip()
+                ket_clean = keterangan.strip()
+                existing_ids = [b["data"].get("id_transaksi", "") for b in st.session_state.blockchain[1:]]
 
-            if not id_clean:
-                st.error("❌ ID Transaksi wajib diisi.")
-            elif id_clean in existing_ids:
-                st.error(f"❌ ID '{id_clean}' sudah tercatat di blockchain. Gunakan ID lain.")
-            elif not nama_clean:
-                st.error("❌ Nama Pengguna wajib diisi.")
-            elif jumlah_uang <= 0:
-                st.error("❌ Jumlah Uang harus lebih besar dari Rp0.")
-            elif jenis_transaksi == "Uang Keluar" and int(jumlah_uang) > saldo_akhir:
-                st.error(
-                    f"❌ Kontrol Bisnis: Saldo kas tidak mencukupi! "
-                    f"Saldo saat ini {format_rp(saldo_akhir)}, sedangkan pengeluaran yang diminta {format_rp(int(jumlah_uang))}."
-                )
-            elif not ket_clean:
-                st.error("❌ Keterangan transaksi wajib diisi.")
-            else:
-                tambah_blok_baru({
-                    "id_transaksi": id_clean,
-                    "nama_pengguna": nama_clean,
-                    "jenis_transaksi": jenis_transaksi,
-                    "jumlah_uang": int(jumlah_uang),
-                    "tanggal_transaksi": str(tanggal_transaksi),
-                    "keterangan": ket_clean
-                })
-                blok_terbaru = st.session_state.blockchain[-1]
-                st.toast(
-                    f"BLOCK #{next_idx} ({id_clean}) berhasil ditambang dengan Nonce {blok_terbaru['nonce']}!",
-                    icon="⛓️"
-                )
-                st.rerun()
+                if not id_clean:
+                    st.error("❌ ID Transaksi wajib diisi.")
+                elif id_clean in existing_ids:
+                    st.error(f"❌ ID '{id_clean}' sudah tercatat di blockchain. Gunakan ID lain.")
+                elif not nama_clean:
+                    st.error("❌ Nama Pengguna wajib diisi.")
+                elif jumlah_uang <= 0:
+                    st.error("❌ Jumlah Uang harus lebih besar dari Rp0.")
+                elif jenis_transaksi == "Uang Keluar" and int(jumlah_uang) > saldo_akhir:
+                    st.error(
+                        f"❌ Kontrol Bisnis: Saldo kas tidak mencukupi! "
+                        f"Saldo saat ini {format_rp(saldo_akhir)}, sedangkan pengeluaran yang diminta {format_rp(int(jumlah_uang))}."
+                    )
+                elif not ket_clean:
+                    st.error("❌ Keterangan transaksi wajib diisi.")
+                else:
+                    tambah_blok_baru({
+                        "id_transaksi": id_clean,
+                        "nama_pengguna": nama_clean,
+                        "jenis_transaksi": jenis_transaksi,
+                        "jumlah_uang": int(jumlah_uang),
+                        "tanggal_transaksi": str(tanggal_transaksi),
+                        "keterangan": ket_clean,
+                        "dicatat_oleh": f"{user_aktif['nama']} ({user_aktif['role']})"
+                    })
+                    blok_terbaru = st.session_state.blockchain[-1]
+                    st.toast(
+                        f"BLOCK #{next_idx} ({id_clean}) berhasil ditambang dengan Nonce {blok_terbaru['nonce']}!",
+                        icon="⛓️"
+                    )
+                    st.rerun()
 
-    # Panel Kontrol, Ekspor & Restore Ledger
+    # ------------------------------------------
+    # PANEL SIMULASI CEPAT & EKSPOR (TERSEDIA UNTUK SEMUA)
+    # ------------------------------------------
     with st.container(border=True):
         st.markdown("**🎛️ Simulasi Cepat & Manajemen Ledger**")
         b1, b2 = st.columns(2)
@@ -678,7 +843,6 @@ with col_input:
                 st.session_state.blockchain = [buat_genesis_block()]
                 st.rerun()
 
-        # Siapkan data CSV & JSON untuk diunduh
         csv_rows = []
         for b in st.session_state.blockchain[1:]:
             d = b["data"]
@@ -898,8 +1062,10 @@ with col_main:
             "akan menghasilkan hash SHA-256 yang sama sekali berbeda dan langsung terdeteksi tidak valid."
         )
 
-        if len(st.session_state.blockchain) <= 1:
-            st.warning("Minimal harus ada 1 blok transaksi untuk melakukan simulasi.")
+        if st.session_state.current_user is None:
+            st.warning("🔒 Fitur ini dikunci pada mode Public Viewer. Silakan klik **Login Akun Demo (1-Klik)** atau masuk melalui panel sebelah kiri untuk menguji simulasi manipulasi blok.")
+        elif len(st.session_state.blockchain) <= 1:
+            st.info("Minimal harus ada 1 blok transaksi untuk melakukan simulasi.")
         else:
             target_idx = st.selectbox(
                 "Pilih Blok Target",
@@ -943,8 +1109,8 @@ with col_main:
 
         st.markdown("""
 <div class="arch-step">
-<h4>1. Validasi Input & Kontrol Logika Bisnis</h4>
-<p>Sistem memeriksa kelengkapan seluruh kolom (ID Transaksi unik, Nama, Nominal > 0, Keterangan) serta memastikan transaksi <strong>Uang Keluar</strong> tidak melebihi <strong>Saldo Kas Bersih</strong> yang tersedia.</p>
+<h4>1. Otorisasi Peran & Kontrol Logika Bisnis</h4>
+<p>Publik dapat mengaudit seluruh rantai blok secara terbuka, sedangkan pencatatan blok baru memerlukan autentikasi akun Bendahara (password di-hash SHA-256) serta validasi kecukupan <strong>Saldo Kas Bersih</strong>.</p>
 </div>
 <div class="arch-step">
 <h4>2. Serialisasi Data ke Format JSON</h4>
