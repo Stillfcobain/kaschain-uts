@@ -306,12 +306,66 @@ muat_users()  # memastikan file akun ada
 if "login" not in st.session_state:
     st.session_state.login = None
 
+CSS_LOGIN = """
+<style>
+.stApp {background-color: #E8EDF3;
+    background-image: linear-gradient(rgba(31,78,121,0.07) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(31,78,121,0.07) 1px, transparent 1px);
+    background-size: 34px 34px;}
+.block-container {max-width: 1020px; padding-top: 4.5rem;}
+[data-testid="stTabs"] {background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px;
+    padding: 18px 24px 22px; box-shadow: 0 8px 28px rgba(15,42,67,0.12);}
+[data-testid="stForm"] {border: none; padding: 0;}
+[data-testid="stHorizontalBlock"] {align-items: center;}
+.hero {background: linear-gradient(160deg, #0F2A43 0%, #184469 100%); border-radius: 14px;
+    padding: 34px 32px; color: #E6EEF5; min-height: 420px; position: relative; overflow: hidden;
+    box-shadow: 0 8px 28px rgba(15,42,67,0.18);}
+.hero:after {content: ""; position: absolute; right: -70px; top: -70px; width: 240px; height: 240px;
+    border-radius: 50%; background: rgba(255,255,255,0.05);}
+.hero:before {content: ""; position: absolute; left: -50px; bottom: -80px; width: 200px; height: 200px;
+    border-radius: 50%; background: rgba(255,255,255,0.04);}
+.hero-brand {font-size: 36px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;}
+.hero-tag {font-size: 15px; color: #B9CCDD; margin: 6px 0 24px; max-width: 420px;}
+.hero-chain {display: flex; align-items: center; margin-bottom: 26px; position: relative; z-index: 1;}
+.hb {background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px;
+    padding: 8px 10px; font-size: 11px; font-family: Consolas, monospace; color: #CFE0EE;}
+.hb b {display: block; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; color: #FFFFFF; margin-bottom: 3px;}
+.hl {width: 16px; height: 2px; background: #5C86AB; flex: none;}
+.hero ul {list-style: none; padding: 0; margin: 0; position: relative; z-index: 1;}
+.hero li {padding: 8px 12px; border-left: 3px solid #3E7CB1; margin-bottom: 9px; font-size: 13.5px;
+    background: rgba(255,255,255,0.05); border-radius: 0 6px 6px 0;}
+.hero-foot {position: relative; z-index: 1; margin-top: 18px; font-size: 12px; color: #8FAAC2;}
+</style>
+"""
+
+
+def html_hero():
+    blok = []
+    for n in range(3):
+        blok.append(f'<div class="hb"><b>Blok #{n}</b>{sha("KasChain-" + str(n))[:10]}</div>')
+        if n < 2:
+            blok.append('<div class="hl"></div>')
+    poin = [
+        "Setiap transaksi disimpan sebagai blok dengan hash SHA-256",
+        "Perubahan data langsung terdeteksi saat validasi rantai",
+        "Hak akses terpisah untuk Bendahara dan Anggota",
+        "Riwayat, laporan, dan log aktivitas dalam satu sistem",
+    ]
+    return (
+        '<div class="hero"><div class="hero-brand">KasChain</div>'
+        '<div class="hero-tag">Pencatatan kas yang tidak bisa diubah diam-diam.</div>'
+        '<div class="hero-chain">' + "".join(blok) + "</div>"
+        "<ul>" + "".join(f"<li>{p}</li>" for p in poin) + "</ul>"
+        '<div class="hero-foot">Dibangun dengan Python, Streamlit, dan SHA-256</div></div>'
+    )
+
+
 if st.session_state.login is None:
-    _, tengah, _ = st.columns([1, 1.5, 1])
-    with tengah:
-        st.markdown('<div class="login-judul">KasChain</div>'
-                    '<div class="login-sub">Sistem pencatatan kas dengan rantai hash SHA-256</div>',
-                    unsafe_allow_html=True)
+    st.markdown(CSS_LOGIN, unsafe_allow_html=True)
+    kiri, kanan = st.columns([1.1, 1], gap="large")
+    with kiri:
+        st.markdown(html_hero(), unsafe_allow_html=True)
+    with kanan:
         tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar Akun"])
 
         with tab_masuk:
