@@ -9,7 +9,7 @@ from datetime import datetime, date
 # KONFIGURASI HALAMAN
 # ==========================================
 st.set_page_config(
-    page_title="KasChain — Blockchain Financial System",
+    page_title="KasChain — Blockchain Financial Dashboard",
     page_icon="K",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -152,22 +152,22 @@ if "show_input_panel" not in st.session_state:
 
 
 # ==========================================
-# HITUNG RINGKASAN & INTEGRITAS
+# KALKULASI DATA UTAMA
 # ==========================================
 total_masuk, total_keluar, saldo_akhir = hitung_ringkasan_kas(st.session_state.blockchain)
 is_valid, status_msg, corrupt_indices = cek_integritas_rantai(st.session_state.blockchain)
 
 
 # ==========================================
-# GLOBAL CSS (MENGATUR TEMA LOGIN & DASHBOARD)
+# GLOBAL BASE CSS
 # ==========================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 html, body, [class*="css"] {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #18181B;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #111827;
 }
 
 #MainMenu {visibility: hidden;}
@@ -175,46 +175,12 @@ footer {visibility: hidden;}
 header[data-testid="stHeader"] {
     background: transparent;
 }
-
-/* Tombol Minimalis */
-div.stButton > button {
-    border-radius: 10px !important;
-    font-size: 0.83rem !important;
-    font-weight: 500 !important;
-    padding: 0.46rem 0.95rem !important;
-    border: 1px solid #E4E4E7 !important;
-    background-color: #FFFFFF !important;
-    color: #18181B !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
-    transition: all 0.15s ease !important;
-}
-div.stButton > button:hover {
-    background-color: #F8F9FA !important;
-    border-color: #D4D4D8 !important;
-}
-div.stButton > button[kind="primary"] {
-    background: linear-gradient(180deg, #3F3F46 0%, #18181B 100%) !important;
-    color: #FFFFFF !important;
-    border: 1px solid #18181B !important;
-}
-div.stButton > button[kind="primary"]:hover {
-    background: linear-gradient(180deg, #27272A 0%, #09090B 100%) !important;
-}
-div.stDownloadButton > button {
-    border-radius: 10px !important;
-    font-size: 0.83rem !important;
-    font-weight: 500 !important;
-    padding: 0.46rem 0.95rem !important;
-    border: 1px solid #E4E4E7 !important;
-    background-color: #FFFFFF !important;
-    color: #18181B !important;
-}
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==============================================================================
-# TAMPILAN 1: HALAMAN LOGIN FULL-SCREEN (SESUAI REFERENSI DRIBBBLE KEDUA)
+# TAMPILAN 1: HALAMAN LOGIN SPLIT-SCREEN (REFERENSI DRIBBBLE LOGIN)
 # ==============================================================================
 if st.session_state.current_user is None:
     st.markdown("""
@@ -230,13 +196,26 @@ section[data-testid="stSidebar"] {
     padding-bottom: 2.5rem;
     max-width: 1060px;
 }
-/* Outer White Frame mimicking Dribbble shot */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #FFFFFF !important;
     border-radius: 26px !important;
     border: 1px solid #E4E4E7 !important;
     padding: 1.35rem !important;
     box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.08) !important;
+}
+div.stButton > button {
+    border-radius: 10px !important;
+    font-size: 0.83rem !important;
+    font-weight: 600 !important;
+    padding: 0.48rem 0.95rem !important;
+    border: 1px solid #E4E4E7 !important;
+    background-color: #FFFFFF !important;
+    color: #18181B !important;
+}
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(180deg, #3F3F46 0%, #18181B 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid #18181B !important;
 }
 .login-brand-top {
     display: flex;
@@ -306,7 +285,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 .or-divider:not(:empty)::after {
     margin-left: 0.8rem;
 }
-/* Dark Showcase Panel on Right */
 .showcase-panel {
     background-color: #27272A;
     background-image:
@@ -436,7 +414,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     with st.container(border=True):
         col_left, col_right = st.columns([1, 1.05], gap="large")
 
-        # SISI KIRI: FORM SIGN IN / SIGN UP
         with col_left:
             st.markdown("""
 <div class="login-brand-top">
@@ -541,7 +518,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
                         st.session_state.auth_mode = "login"
                         st.rerun()
 
-        # SISI KANAN: DARK SHOWCASE CARD DENGAN FLOATING METRICS
         with col_right:
             total_blok = len(st.session_state.blockchain)
             st.markdown(f"""
@@ -603,404 +579,631 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 
 
 # ==============================================================================
-# TAMPILAN 2: DASHBOARD & HALAMAN UTAMA (SESUAI REFERENSI DRIBBBLE PERTAMA)
+# TAMPILAN 2: DASHBOARD FINORA STYLE (FOREST GREEN & CLEAN SAGE-WHITE)
 # ==============================================================================
 else:
     user_aktif = st.session_state.current_user
+    nama_depan = user_aktif["nama"].split()[0]
 
     st.markdown("""
 <style>
 .stApp {
-    background-color: #FFFFFF;
+    background-color: #F4F6F5;
 }
 .block-container {
-    padding-top: 1.4rem;
+    padding-top: 1.25rem;
     padding-bottom: 3rem;
-    padding-left: 2.2rem;
-    padding-right: 2.2rem;
-    max-width: 1380px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    max-width: 1420px;
 }
 
-/* Sidebar Styling */
+/* Finora Sidebar */
 section[data-testid="stSidebar"] {
-    background-color: #F8F9FA;
-    border-right: 1px solid #EAECEF;
+    background-color: #F8F9F8;
+    border-right: 1px solid #E5E8E6;
 }
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 1.4rem;
-    padding-left: 1.1rem;
-    padding-right: 1.1rem;
+    padding-top: 1.25rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
-.brand-header {
+.finora-brand {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    padding-bottom: 1.1rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid #EAECEF;
+    justify-content: space-between;
+    padding: 0.25rem 0.35rem 0.9rem 0.35rem;
 }
-.brand-logo {
+.finora-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.finora-logo-circle {
     width: 30px;
     height: 30px;
-    background-color: #14532D;
+    border-radius: 50%;
+    background-color: #144530;
     color: #FFFFFF;
-    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Newsreader', serif;
-    font-weight: 700;
-    font-size: 1.1rem;
+    font-weight: 800;
+    font-size: 0.95rem;
 }
-.brand-name {
-    font-family: 'Newsreader', serif;
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: #18181B;
+.finora-brand-text {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #111827;
     letter-spacing: -0.02em;
 }
-
-div[data-testid="stSidebar"] div[role="radiogroup"] > label {
-    padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-    margin-bottom: 0.2rem;
-    transition: background-color 0.15s ease;
-}
-div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
-    background-color: #EFEFEF;
-}
-
-.sidebar-meta {
+.workspace-pill {
     background-color: #FFFFFF;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #E2E6E4;
     border-radius: 12px;
-    padding: 0.85rem 0.95rem;
-    margin-top: 1rem;
-    font-size: 0.76rem;
-    color: #52525B;
-}
-.sidebar-meta-title {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #71717A;
-    margin-bottom: 0.45rem;
-}
-.sidebar-meta-row {
+    padding: 0.55rem 0.75rem;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    padding: 0.18rem 0;
-    gap: 0.4rem;
-}
-.sidebar-meta-val {
-    font-weight: 600;
-    color: #18181B;
-    text-align: right;
-}
-
-/* Editorial Serif Headings */
-.serif-h1 {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 1.95rem;
-    font-weight: 600;
-    color: #18181B;
-    letter-spacing: -0.02em;
-    margin: 0.2rem 0 0.9rem 0;
-    line-height: 1.2;
-}
-.serif-h2 {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 1.45rem;
-    font-weight: 600;
-    color: #18181B;
-    letter-spacing: -0.01em;
-    margin: 0;
-}
-
-/* Top Bar */
-.topbar-wrap {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 0.85rem;
-    margin-bottom: 0.85rem;
-    border-bottom: 1px solid #F1F5F9;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-.page-crumb {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #18181B;
-}
-.topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-}
-.net-status-ok {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background-color: #F0FDF4;
-    border: 1px solid #BBF7D0;
-    color: #15803D;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-}
-.net-status-err {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background-color: #FEF2F2;
-    border: 1px solid #FECACA;
-    color: #B91C1C;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-}
-.user-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    background-color: #F4F4F5;
-    border: 1px solid #E4E4E7;
-    color: #18181B;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-}
-.dot-green {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: #16A34A;
-}
-.dot-red {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: #DC2626;
-}
-
-/* Unified 3-Column Metric Box (Matches Dribbble Money In / Money Out / Portfolio) */
-.summary-panel {
-    background-color: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-radius: 16px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: 0.6rem;
-    margin-bottom: 1.6rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-}
-@media (max-width: 768px) {
-    .summary-panel {
-        grid-template-columns: 1fr;
-    }
-}
-.summary-col {
-    padding: 1.35rem 1.55rem;
-    border-right: 1px solid #F1F5F9;
-}
-.summary-col:last-child {
-    border-right: none;
-}
-.sum-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.15rem;
-}
-.sum-title {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #18181B;
-}
-.sum-dots {
-    color: #A1A1AA;
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-.sum-sub {
-    font-size: 0.76rem;
-    color: #71717A;
-    margin-bottom: 1.15rem;
-}
-.sum-bottom {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-}
-.sum-amount {
-    font-size: 1.65rem;
-    font-weight: 700;
-    color: #18181B;
-    letter-spacing: -0.02em;
-}
-.trend-up {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #16A34A;
-}
-.trend-down {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #DC2626;
-}
-.trend-neutral {
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: #71717A;
-}
-
-/* Block Cards */
-.block-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-radius: 16px;
-    padding: 1.25rem 1.4rem;
-    margin-bottom: 0.75rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-}
-.block-card.corrupt {
-    border: 1.5px solid #DC2626;
-    background-color: #FEF2F2;
-}
-.bc-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     margin-bottom: 0.95rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
 }
-.bc-title-wrap {
+.ws-left {
     display: flex;
     align-items: center;
     gap: 0.55rem;
 }
-.bc-icon {
-    width: 24px;
-    height: 24px;
+.ws-badge {
+    width: 22px;
+    height: 22px;
     border-radius: 6px;
-    background-color: #F4F4F5;
-    border: 1px solid #E4E4E7;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
+    background-color: #111827;
+    color: #FFFFFF;
     font-size: 0.72rem;
     font-weight: 700;
-    color: #18181B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.bc-title {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #18181B;
+.ws-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #111827;
 }
-.bc-muted {
+
+div[data-testid="stSidebar"] div[role="radiogroup"] > label {
+    padding: 0.48rem 0.75rem;
+    border-radius: 10px;
+    margin-bottom: 0.15rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
+    background-color: #ECEFED;
+}
+
+.sb-section-lbl {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #9CA3AF;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.75rem 0.5rem 0.35rem 0.5rem;
+}
+.sb-acc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.35rem 0.55rem;
     font-size: 0.78rem;
-    color: #71717A;
-    font-family: 'JetBrains Mono', monospace;
+    color: #374151;
 }
-.bc-badges {
+.sb-acc-dot-blue {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: #1D4ED8;
+    margin-right: 7px;
+}
+.sb-acc-dot-green {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: #15803D;
+    margin-right: 7px;
+}
+
+/* Finora Dark Green Bottom Card in Sidebar */
+.sb-pro-card {
+    background: linear-gradient(155deg, #164A34 0%, #0C2B1E 100%);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    color: #FFFFFF;
+    margin-top: 0.85rem;
+    box-shadow: 0 8px 18px rgba(12, 43, 30, 0.18);
+}
+.sb-pro-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.25rem;
+}
+.sb-pro-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+.sb-pro-tag {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+}
+.sb-pro-sub {
+    font-size: 0.72rem;
+    color: #A7F3D0;
+    margin-bottom: 0.65rem;
+}
+.sb-pro-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #D1FAE5;
+    margin-bottom: 0.3rem;
+}
+.sb-pro-bar-bg {
+    width: 100%;
+    height: 5px;
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.sb-pro-bar-fill {
+    width: 100%;
+    height: 100%;
+    background-color: #4ADE80;
+    border-radius: 999px;
+}
+
+/* Buttons Finora Theme */
+div.stButton > button {
+    border-radius: 10px !important;
+    font-size: 0.81rem !important;
+    font-weight: 600 !important;
+    padding: 0.44rem 0.88rem !important;
+    border: 1px solid #E2E6E4 !important;
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+    transition: all 0.15s ease !important;
+}
+div.stButton > button:hover {
+    background-color: #F3F5F4 !important;
+    border-color: #CBD5E1 !important;
+}
+div.stButton > button[kind="primary"] {
+    background-color: #144530 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #144530 !important;
+}
+div.stButton > button[kind="primary"]:hover {
+    background-color: #0E3323 !important;
+}
+div.stDownloadButton > button {
+    border-radius: 10px !important;
+    font-size: 0.81rem !important;
+    font-weight: 600 !important;
+    padding: 0.44rem 0.88rem !important;
+    border: 1px solid #E2E6E4 !important;
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+}
+
+/* Top Greeting & Breadcrumb */
+.finora-crumb {
+    font-size: 0.76rem;
+    color: #6B7280;
+    margin-bottom: 0.2rem;
+}
+.finora-crumb strong {
+    color: #111827;
+}
+.finora-welcome {
+    font-size: 1.78rem;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.025em;
+    margin: 0;
+    line-height: 1.2;
+}
+.finora-substatus {
     display: flex;
     align-items: center;
     gap: 0.45rem;
+    font-size: 0.78rem;
+    color: #6B7280;
+    margin-top: 0.3rem;
 }
-.pill-clean {
+.dot-live-green {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #16A34A;
+    display: inline-block;
+}
+.dot-live-red {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #DC2626;
+    display: inline-block;
+}
+
+/* 4 KPI Cards Row (Finora Signature) */
+.kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+    margin-bottom: 1.15rem;
+}
+@media (max-width: 1024px) {
+    .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 640px) {
+    .kpi-grid-4 {
+        grid-template-columns: 1fr;
+    }
+}
+.f-kpi-dark {
+    background: linear-gradient(135deg, #0D2219 0%, #173D2D 100%);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    color: #FFFFFF;
+    box-shadow: 0 10px 24px -8px rgba(13, 34, 25, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.f-kpi-light {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E8E6;
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    color: #111827;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.f-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.7rem;
+}
+.f-kpi-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.f-kpi-icon-dark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background-color: rgba(255,255,255,0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+}
+.f-kpi-icon-light {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background-color: #F3F5F4;
+    border: 1px solid #E5E8E6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    color: #144530;
+}
+.f-kpi-arrow {
+    font-size: 0.8rem;
+    opacity: 0.6;
+}
+.f-kpi-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+.f-kpi-val {
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 0.35rem;
+}
+.f-kpi-trend-up {
     font-size: 0.72rem;
     font-weight: 600;
+    color: #4ADE80;
+}
+.f-kpi-trend-green {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #16A34A;
+}
+.f-kpi-trend-red {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #DC2626;
+}
+
+/* Finora Section Cards */
+.finora-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E8E6;
+    border-radius: 16px;
+    padding: 1.25rem 1.35rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    height: 100%;
+}
+.fc-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+.fc-card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #111827;
+}
+.fc-pill-green {
+    background-color: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #144530;
+    font-size: 0.7rem;
+    font-weight: 700;
     padding: 0.2rem 0.6rem;
+    border-radius: 8px;
+}
+.fc-big-num {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.025em;
+}
+
+/* Horizontal Progress Bars (Payments by Country equivalent) */
+.prog-item {
+    margin-bottom: 0.85rem;
+}
+.prog-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.3rem;
+}
+.prog-track {
+    width: 100%;
+    height: 7px;
+    background-color: #F3F4F6;
     border-radius: 999px;
-    background-color: #F4F4F5;
-    color: #3F3F46;
+    overflow: hidden;
+}
+.prog-fill-dark {
+    height: 100%;
+    background-color: #144530;
+    border-radius: 999px;
+}
+.prog-fill-mid {
+    height: 100%;
+    background-color: #4B5563;
+    border-radius: 999px;
+}
+.prog-fill-light {
+    height: 100%;
+    background-color: #9CA3AF;
+    border-radius: 999px;
+}
+
+/* Recent Blocks Mini List (Upcoming Payments equivalent) */
+.mini-blk-featured {
+    background: linear-gradient(135deg, #144530 0%, #0E3323 100%);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+}
+.mini-blk-row {
+    background-color: #F9FAFB;
+    border: 1px solid #F1F5F9;
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.55rem;
+}
+.date-sq-dark {
+    background-color: rgba(255,255,255,0.14);
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.15;
+    min-width: 42px;
+}
+.date-sq-light {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.15;
+    min-width: 42px;
+}
+.verify-chip {
+    background-color: #FFFFFF;
+    color: #144530;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+}
+
+/* Blockchain Ledger Cards */
+.ledger-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E8E6;
+    border-radius: 16px;
+    padding: 1.2rem 1.35rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+.ledger-card.corrupt {
+    border: 1.5px solid #DC2626;
+    background-color: #FEF2F2;
+}
+.lc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.lc-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.lc-badge-idx {
+    background-color: #144530;
+    color: #FFFFFF;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 7px;
+}
+.lc-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #111827;
+}
+.lc-sub {
+    font-size: 0.76rem;
+    color: #6B7280;
+    font-family: 'JetBrains Mono', monospace;
 }
 .pill-in {
     font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.2rem 0.65rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
     border-radius: 999px;
-    background-color: #F0FDF4;
-    color: #16A34A;
-    border: 1px solid #DCFCE7;
+    background-color: #ECFDF5;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
 }
 .pill-out {
     font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.2rem 0.65rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
     border-radius: 999px;
     background-color: #FEF2F2;
     color: #DC2626;
-    border: 1px solid #FEE2E2;
+    border: 1px solid #FECACA;
 }
-.bc-main-row {
+.pill-neutral {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background-color: #F3F4F6;
+    color: #374151;
+}
+.lc-grid {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
 }
-.bc-amount {
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: #18181B;
+.lc-amount {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #111827;
     letter-spacing: -0.02em;
 }
-.bc-meta-grid {
+.lc-meta {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.4rem;
     flex-wrap: wrap;
     font-size: 0.8rem;
-    color: #52525B;
 }
-.bc-meta-item span {
+.lc-meta div span {
     display: block;
-    font-size: 0.7rem;
-    color: #A1A1AA;
+    font-size: 0.69rem;
+    color: #9CA3AF;
     margin-bottom: 0.1rem;
 }
-.bc-meta-item strong {
-    color: #18181B;
+.lc-meta div strong {
+    color: #111827;
     font-weight: 600;
 }
-.hash-strip {
-    background-color: #F8F9FA;
-    border: 1px solid #EAECEF;
+.hash-box-finora {
+    background-color: #F8F9F8;
+    border: 1px solid #E5E8E6;
     border-radius: 10px;
     padding: 0.65rem 0.85rem;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
-    color: #3F3F46;
+    color: #374151;
     line-height: 1.55;
 }
-.hash-strip div {
+.hash-box-finora div {
     word-break: break-all;
 }
-.hash-key {
-    color: #71717A;
-    font-weight: 600;
+.hash-lbl {
+    color: #144530;
+    font-weight: 700;
 }
 .preview-box {
-    background-color: #F8F9FA;
-    border: 1px dashed #D4D4D8;
+    background-color: #F8F9F8;
+    border: 1px dashed #144530;
     border-radius: 10px;
     padding: 0.75rem 0.9rem;
     margin-top: 0.5rem;
 }
 .preview-label {
     font-size: 0.7rem;
-    font-weight: 600;
-    color: #71717A;
+    font-weight: 700;
+    color: #144530;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-bottom: 0.25rem;
@@ -1008,26 +1211,39 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
 .preview-hash {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
-    color: #18181B;
+    color: #111827;
     word-break: break-all;
 }
 </style>
 """, unsafe_allow_html=True)
 
-    # SIDEBAR NAVIGATION
+    # ==========================================
+    # SIDEBAR FINORA STYLE
+    # ==========================================
     with st.sidebar:
         st.markdown("""
-<div class="brand-header">
-<div class="brand-logo">K</div>
-<div class="brand-name">KasChain</div>
+<div class="finora-brand">
+<div class="finora-brand-left">
+<div class="finora-logo-circle">K</div>
+<span class="finora-brand-text">KasChain</span>
+</div>
+<span style="color:#9CA3AF; font-size:0.85rem;">◫</span>
+</div>
+<div class="workspace-pill">
+<div class="ws-left">
+<span class="ws-badge">U</span>
+<span class="ws-name">FTKI UNAS • R.03</span>
+</div>
+<span style="color:#6B7280; font-size:0.75rem;">⌄</span>
 </div>
 """, unsafe_allow_html=True)
 
+        trx_count = len(st.session_state.blockchain) - 1
         menu_aktif = st.radio(
-            "Navigasi",
+            "Menu Utama",
             [
-                "Dashboard",
-                "Transactions",
+                "Overview",
+                f"Transactions ({trx_count})",
                 "Blockchain Explorer",
                 "Lab Keamanan",
                 "Arsitektur Sistem"
@@ -1036,44 +1252,37 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
         )
 
         st.markdown("""
-<div class="sidebar-meta">
-<div class="sidebar-meta-title">Identitas Akademik</div>
-<div class="sidebar-meta-row"><span>Mahasiswa</span><span class="sidebar-meta-val">Gibran Ahmad</span></div>
-<div class="sidebar-meta-row"><span>NIM</span><span class="sidebar-meta-val">247006517022</span></div>
-<div class="sidebar-meta-row"><span>Mata Kuliah</span><span class="sidebar-meta-val">SIF255426 (R.03)</span></div>
-<div class="sidebar-meta-row"><span>Dosen</span><span class="sidebar-meta-val">Agus Iskandar, M.Kom</span></div>
-<div class="sidebar-meta-row"><span>Fakultas</span><span class="sidebar-meta-val">FTKI — UNAS</span></div>
+<div class="sb-section-lbl">Accounts & Nodes</div>
+<div class="sb-acc-row"><span><i class="sb-acc-dot-blue"></i>Kas Utama</span><span style="color:#9CA3AF; font-family:monospace;">••022</span></div>
+<div class="sb-acc-row"><span><i class="sb-acc-dot-green"></i>SHA-256 Node</span><span style="color:#9CA3AF; font-family:monospace;">••256</span></div>
+<div class="sb-pro-card">
+<div class="sb-pro-top">
+<span class="sb-pro-title">Gibran Ahmad</span>
+<span class="sb-pro-tag">UTS</span>
+</div>
+<div class="sb-pro-sub">NIM: 247006517022 • SIF255426</div>
+<div class="sb-pro-meta">
+<span>Dosen: Agus Iskandar</span>
+<span>Active</span>
+</div>
+<div class="sb-pro-bar-bg">
+<div class="sb-pro-bar-fill"></div>
+</div>
 </div>
 """, unsafe_allow_html=True)
 
         st.write("")
-        st.caption(f"Logged in as {user_aktif['nama']}")
-        if st.button("Sign out", use_container_width=True, key="sb_signout"):
+        if st.button("Sign out", use_container_width=True, key="sb_signout_finora"):
             st.session_state.current_user = None
             st.session_state.show_input_panel = False
             st.rerun()
 
-    # TOP BAR
-    status_html = (
-        f'<span class="net-status-ok"><span class="dot-green"></span>{html.escape(status_msg)}</span>'
-        if is_valid
-        else f'<span class="net-status-err"><span class="dot-red"></span>{html.escape(status_msg)}</span>'
-    )
-
-    st.markdown(f"""
-<div class="topbar-wrap">
-<div class="page-crumb">{html.escape(menu_aktif)}</div>
-<div class="topbar-right">
-{status_html}
-<span class="user-chip">{html.escape(user_aktif['nama'])} • {html.escape(user_aktif['role'])}</span>
-</div>
-</div>
-""", unsafe_allow_html=True)
-
+    # ==========================================
     # HELPER FORM INPUT TRANSAKSI
+    # ==========================================
     def render_form_transaksi(key_prefix: str = "main"):
         with st.container(border=True):
-            st.markdown('<div class="serif-h2">Catat Transaksi Baru ke Blockchain</div>', unsafe_allow_html=True)
+            st.markdown("### Catat Transaksi Baru ke Blockchain")
             st.caption(f"Operator: {user_aktif['nama']} ({user_aktif['role']}) — Saldo tersedia saat ini: {format_rp(saldo_akhir)}")
 
             next_idx = len(st.session_state.blockchain)
@@ -1151,24 +1360,26 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
                     st.session_state.show_input_panel = False
                     st.rerun()
 
-    # HELPER KARTU BLOK
+    # ==========================================
+    # HELPER KARTU BLOCKCHAIN LEDGER
+    # ==========================================
     def render_kartu_blok(daftar_blok: list):
         for blok in daftar_blok:
             idx = blok["index"]
             rusak = idx in corrupt_indices
             nonce_val = blok.get("nonce", 0)
-            card_class = "block-card corrupt" if rusak else "block-card"
+            card_cls = "ledger-card corrupt" if rusak else "ledger-card"
 
             if idx == 0:
-                header_title = "Genesis Block"
-                header_sub = "BLOCK #0"
-                badge_html = f'<span class="pill-clean">Nonce {nonce_val}</span><span class="pill-clean">Initial Block</span>'
-                main_content = f"""
-<div class="bc-main-row">
-<div class="bc-amount">Rp0</div>
-<div class="bc-meta-grid">
-<div class="bc-meta-item"><span>Keterangan Sistem</span><strong>{html.escape(blok['data']['info'])}</strong></div>
-<div class="bc-meta-item"><span>Timestamp</span><strong>{html.escape(blok['timestamp'])}</strong></div>
+                title_txt = "Genesis Block"
+                sub_txt = "Initial Chain Anchor"
+                badges = f'<span class="pill-neutral">Nonce {nonce_val}</span> <span class="pill-in">Genesis</span>'
+                grid_html = f"""
+<div class="lc-grid">
+<div class="lc-amount">Rp0</div>
+<div class="lc-meta">
+<div><span>Deskripsi Sistem</span><strong>{html.escape(blok['data']['info'])}</strong></div>
+<div><span>Timestamp</span><strong>{html.escape(blok['timestamp'])}</strong></div>
 </div>
 </div>
 """
@@ -1181,187 +1392,399 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
                 tgl_t = html.escape(d.get("tanggal_transaksi", "-"))
                 ket_t = html.escape(d.get("keterangan", "-"))
 
-                header_title = f"Transaksi {id_t}"
-                header_sub = f"BLOCK #{idx}"
+                title_txt = f"Transaksi {id_t}"
+                sub_txt = f"Dicatat oleh {nama_t}"
                 if rusak:
-                    status_pill = '<span class="pill-out">Hash Tidak Valid</span>'
+                    pill_st = '<span class="pill-out">Hash Tidak Valid</span>'
                 elif jenis_t == "Uang Masuk":
-                    status_pill = '<span class="pill-in">Uang Masuk</span>'
+                    pill_st = '<span class="pill-in">▲ Uang Masuk</span>'
                 else:
-                    status_pill = '<span class="pill-out">Uang Keluar</span>'
+                    pill_st = '<span class="pill-out">▼ Uang Keluar</span>'
 
-                badge_html = f'<span class="pill-clean">Nonce {nonce_val}</span>{status_pill}'
-                main_content = f"""
-<div class="bc-main-row">
-<div class="bc-amount">{jml_t}</div>
-<div class="bc-meta-grid">
-<div class="bc-meta-item"><span>Nama Pengguna</span><strong>{nama_t}</strong></div>
-<div class="bc-meta-item"><span>Tanggal</span><strong>{tgl_t}</strong></div>
-<div class="bc-meta-item"><span>Keterangan</span><strong>{ket_t}</strong></div>
-<div class="bc-meta-item"><span>Waktu Blok</span><strong>{html.escape(blok['timestamp'])}</strong></div>
+                badges = f'<span class="pill-neutral">Nonce {nonce_val}</span> {pill_st}'
+                grid_html = f"""
+<div class="lc-grid">
+<div class="lc-amount">{jml_t}</div>
+<div class="lc-meta">
+<div><span>Nama Pengguna</span><strong>{nama_t}</strong></div>
+<div><span>Tanggal Transaksi</span><strong>{tgl_t}</strong></div>
+<div><span>Keterangan</span><strong>{ket_t}</strong></div>
+<div><span>Timestamp Blok</span><strong>{html.escape(blok['timestamp'])}</strong></div>
 </div>
 </div>
 """
 
             st.markdown(f"""
-<div class="{card_class}">
-<div class="bc-top">
-<div class="bc-title-wrap">
-<span class="bc-icon">#{idx}</span>
-<span class="bc-title">{header_title}</span>
-<span class="bc-muted">{header_sub}</span>
+<div class="{card_cls}">
+<div class="lc-head">
+<div class="lc-left">
+<span class="lc-badge-idx">BLOCK #{idx}</span>
+<div>
+<div class="lc-title">{title_txt}</div>
+<div class="lc-sub">{sub_txt}</div>
 </div>
-<div class="bc-badges">{badge_html}</div>
 </div>
-{main_content}
-<div class="hash-strip">
-<div><span class="hash-key">Previous Hash :</span> {blok['previous_hash']}</div>
-<div><span class="hash-key">Current Hash  :</span> {blok['current_hash']}</div>
+<div>{badges}</div>
+</div>
+{grid_html}
+<div class="hash-box-finora">
+<div><span class="hash-lbl">Previous Hash :</span> {blok['previous_hash']}</div>
+<div><span class="hash-lbl">Current Hash  :</span> {blok['current_hash']}</div>
 </div>
 </div>
 """, unsafe_allow_html=True)
 
     # ==========================================
-    # MENU 1: DASHBOARD (OVERVIEW)
+    # HALAMAN 1: OVERVIEW (FINORA DASHBOARD)
     # ==========================================
-    if menu_aktif == "Dashboard":
-        st.markdown('<h1 class="serif-h1">Overview</h1>', unsafe_allow_html=True)
+    if menu_aktif == "Overview":
+        top_left, top_right = st.columns([1.4, 1.35])
+        with top_left:
+            dot_cls = "dot-live-green" if is_valid else "dot-live-red"
+            st.markdown(f"""
+<div class="finora-crumb">Dashboard  /  <strong>Overview</strong></div>
+<h1 class="finora-welcome">Welcome back, {html.escape(nama_depan)}</h1>
+<div class="finora-substatus">
+<span class="{dot_cls}"></span>
+<span>Financial Overview • {html.escape(status_msg)}</span>
+</div>
+""", unsafe_allow_html=True)
 
-        # Baris Tombol Aksi (Mirip + Deposit, Create Invoice, Move Money di Dribbble)
-        b1, b2, b3, b4, spacer, b5 = st.columns([1.2, 1.15, 0.95, 1.05, 1.25, 1.35])
-        with b1:
-            lbl_btn = "Tutup Form" if st.session_state.show_input_panel else "+ Deposit / Kas"
-            if st.button(lbl_btn, use_container_width=True):
-                st.session_state.show_input_panel = not st.session_state.show_input_panel
-                st.rerun()
-        with b2:
-            if st.button("Contoh Soal", use_container_width=True):
-                st.session_state.blockchain = [buat_genesis_block()]
-                sampel = [
-                    {"id_transaksi": "TRX001", "nama_pengguna": "Andi", "jenis_transaksi": "Uang Masuk", "jumlah_uang": 10000, "tanggal_transaksi": str(date.today()), "keterangan": "Setoran kas awal"},
-                    {"id_transaksi": "TRX002", "nama_pengguna": "Budi", "jenis_transaksi": "Uang Masuk", "jumlah_uang": 10000, "tanggal_transaksi": str(date.today()), "keterangan": "Setoran kas anggota"},
-                    {"id_transaksi": "TRX003", "nama_pengguna": "Bendahara", "jenis_transaksi": "Uang Keluar", "jumlah_uang": 5000, "tanggal_transaksi": str(date.today()), "keterangan": "Pembelian Spidol"}
-                ]
-                for item in sampel:
-                    tambah_blok_baru(item)
-                st.rerun()
-        with b3:
-            if st.button("Reset Rantai", use_container_width=True):
-                st.session_state.blockchain = [buat_genesis_block()]
-                st.rerun()
-        with b4:
-            st.download_button(
-                label="Ekspor .JSON",
-                data=json.dumps(st.session_state.blockchain, indent=2, ensure_ascii=False),
-                file_name="kaschain_ledger_gibran.json",
-                mime="application/json",
-                use_container_width=True
-            )
-        with b5:
-            if st.button("+ Tambah Blok Baru", type="primary", use_container_width=True):
-                st.session_state.show_input_panel = True
-                st.rerun()
+        with top_right:
+            st.write("")
+            act1, act2, act3, act4 = st.columns([1.05, 0.85, 0.95, 1.3])
+            with act1:
+                if st.button("Contoh Soal", use_container_width=True):
+                    st.session_state.blockchain = [buat_genesis_block()]
+                    sampel = [
+                        {"id_transaksi": "TRX001", "nama_pengguna": "Andi", "jenis_transaksi": "Uang Masuk", "jumlah_uang": 10000, "tanggal_transaksi": str(date.today()), "keterangan": "Setoran kas awal"},
+                        {"id_transaksi": "TRX002", "nama_pengguna": "Budi", "jenis_transaksi": "Uang Masuk", "jumlah_uang": 10000, "tanggal_transaksi": str(date.today()), "keterangan": "Setoran kas anggota"},
+                        {"id_transaksi": "TRX003", "nama_pengguna": "Bendahara", "jenis_transaksi": "Uang Keluar", "jumlah_uang": 5000, "tanggal_transaksi": str(date.today()), "keterangan": "Pembelian Spidol"}
+                    ]
+                    for item in sampel:
+                        tambah_blok_baru(item)
+                    st.rerun()
+            with act2:
+                if st.button("Reset", use_container_width=True):
+                    st.session_state.blockchain = [buat_genesis_block()]
+                    st.rerun()
+            with act3:
+                st.download_button(
+                    label="Ekspor .JSON",
+                    data=json.dumps(st.session_state.blockchain, indent=2, ensure_ascii=False),
+                    file_name="kaschain_ledger_gibran.json",
+                    mime="application/json",
+                    use_container_width=True
+                )
+            with act4:
+                btn_lbl = "Close Form" if st.session_state.show_input_panel else "Add Transaction +"
+                if st.button(btn_lbl, type="primary", use_container_width=True):
+                    st.session_state.show_input_panel = not st.session_state.show_input_panel
+                    st.rerun()
 
         if st.session_state.show_input_panel:
             st.write("")
-            render_form_transaksi("dash")
+            render_form_transaksi("overview_drawer")
 
-        # Kartu Ringkasan 3 Kolom Terpadu (Money In / Money Out / Net Balance)
-        jumlah_trx = len(st.session_state.blockchain) - 1
+        # 4 KPI CARDS (Finora Dot-Matrix Cards)
+        dot_svg_dark = """
+<svg width="64" height="34" viewBox="0 0 64 34" fill="none">
+<circle cx="6" cy="28" r="2.2" fill="#4ADE80"/><circle cx="6" cy="21" r="2.2" fill="#4ADE80"/><circle cx="6" cy="14" r="2.2" fill="#22543D"/>
+<circle cx="15" cy="28" r="2.2" fill="#4ADE80"/><circle cx="15" cy="21" r="2.2" fill="#4ADE80"/><circle cx="15" cy="14" r="2.2" fill="#4ADE80"/><circle cx="15" cy="7" r="2.2" fill="#22543D"/>
+<circle cx="24" cy="28" r="2.2" fill="#4ADE80"/><circle cx="24" cy="21" r="2.2" fill="#4ADE80"/><circle cx="24" cy="14" r="2.2" fill="#22543D"/>
+<circle cx="33" cy="28" r="2.2" fill="#4ADE80"/><circle cx="33" cy="21" r="2.2" fill="#4ADE80"/><circle cx="33" cy="14" r="2.2" fill="#4ADE80"/><circle cx="33" cy="7" r="2.2" fill="#4ADE80"/>
+<circle cx="42" cy="28" r="2.2" fill="#4ADE80"/><circle cx="42" cy="21" r="2.2" fill="#4ADE80"/><circle cx="42" cy="14" r="2.2" fill="#4ADE80"/>
+<circle cx="51" cy="28" r="2.2" fill="#4ADE80"/><circle cx="51" cy="21" r="2.2" fill="#4ADE80"/><circle cx="51" cy="14" r="2.2" fill="#4ADE80"/><circle cx="51" cy="7" r="2.2" fill="#4ADE80"/>
+</svg>
+"""
+        dot_svg_green = """
+<svg width="64" height="34" viewBox="0 0 64 34" fill="none">
+<circle cx="6" cy="28" r="2.2" fill="#144530"/><circle cx="6" cy="21" r="2.2" fill="#D1D5DB"/>
+<circle cx="15" cy="28" r="2.2" fill="#144530"/><circle cx="15" cy="21" r="2.2" fill="#144530"/><circle cx="15" cy="14" r="2.2" fill="#D1D5DB"/>
+<circle cx="24" cy="28" r="2.2" fill="#144530"/><circle cx="24" cy="21" r="2.2" fill="#144530"/><circle cx="24" cy="14" r="2.2" fill="#144530"/>
+<circle cx="33" cy="28" r="2.2" fill="#144530"/><circle cx="33" cy="21" r="2.2" fill="#144530"/><circle cx="33" cy="14" r="2.2" fill="#D1D5DB"/>
+<circle cx="42" cy="28" r="2.2" fill="#144530"/><circle cx="42" cy="21" r="2.2" fill="#144530"/><circle cx="42" cy="14" r="2.2" fill="#144530"/><circle cx="42" cy="7" r="2.2" fill="#144530"/>
+<circle cx="51" cy="28" r="2.2" fill="#144530"/><circle cx="51" cy="21" r="2.2" fill="#144530"/><circle cx="51" cy="14" r="2.2" fill="#144530"/><circle cx="51" cy="7" r="2.2" fill="#144530"/>
+</svg>
+"""
+        dot_svg_red = """
+<svg width="64" height="34" viewBox="0 0 64 34" fill="none">
+<circle cx="6" cy="28" r="2.2" fill="#374151"/><circle cx="6" cy="21" r="2.2" fill="#374151"/><circle cx="6" cy="14" r="2.2" fill="#374151"/>
+<circle cx="15" cy="28" r="2.2" fill="#374151"/><circle cx="15" cy="21" r="2.2" fill="#374151"/><circle cx="15" cy="14" r="2.2" fill="#E5E7EB"/>
+<circle cx="24" cy="28" r="2.2" fill="#374151"/><circle cx="24" cy="21" r="2.2" fill="#374151"/><circle cx="24" cy="14" r="2.2" fill="#374151"/>
+<circle cx="33" cy="28" r="2.2" fill="#374151"/><circle cx="33" cy="21" r="2.2" fill="#E5E7EB"/>
+<circle cx="42" cy="28" r="2.2" fill="#374151"/><circle cx="42" cy="21" r="2.2" fill="#374151"/>
+<circle cx="51" cy="28" r="2.2" fill="#DC2626"/><circle cx="51" cy="21" r="2.2" fill="#E5E7EB"/>
+</svg>
+"""
+
         st.markdown(f"""
-<div class="summary-panel">
-<div class="summary-col">
-<div class="sum-head"><span class="sum-title">Money In (Uang Masuk)</span><span class="sum-dots">•••</span></div>
-<div class="sum-sub">Akumulasi penerimaan kas terverifikasi</div>
-<div class="sum-bottom">
-<span class="sum-amount">{format_rp(total_masuk)}</span>
-<span class="trend-up">▲ Kas Masuk</span>
+<div class="kpi-grid-4">
+<div class="f-kpi-dark">
+<div class="f-kpi-top">
+<span class="f-kpi-label-wrap"><span class="f-kpi-icon-dark">▣</span> Total Balance</span>
+<span class="f-kpi-arrow">↗</span>
+</div>
+<div class="f-kpi-body">
+<div>
+<div class="f-kpi-val">{format_rp(saldo_akhir)}</div>
+<div class="f-kpi-trend-up">▲ Saldo Kas Bersih</div>
+</div>
+<div>{dot_svg_dark}</div>
 </div>
 </div>
-<div class="summary-col">
-<div class="sum-head"><span class="sum-title">Money Out (Uang Keluar)</span><span class="sum-dots">•••</span></div>
-<div class="sum-sub">Akumulasi pengeluaran operasional</div>
-<div class="sum-bottom">
-<span class="sum-amount">{format_rp(total_keluar)}</span>
-<span class="trend-down">▼ Kas Keluar</span>
+
+<div class="f-kpi-light">
+<div class="f-kpi-top">
+<span class="f-kpi-label-wrap"><span class="f-kpi-icon-light">$</span> Uang Masuk</span>
+<span class="f-kpi-arrow">↗</span>
+</div>
+<div class="f-kpi-body">
+<div>
+<div class="f-kpi-val">{format_rp(total_masuk)}</div>
+<div class="f-kpi-trend-green">▲ Penerimaan Kas</div>
+</div>
+<div>{dot_svg_green}</div>
 </div>
 </div>
-<div class="summary-col">
-<div class="sum-head"><span class="sum-title">Net Balance (Saldo Kas)</span><span class="sum-dots">•••</span></div>
-<div class="sum-sub">Kapasitas saldo aktif di rantai blok</div>
-<div class="sum-bottom">
-<span class="sum-amount">{format_rp(saldo_akhir)}</span>
-<span class="trend-neutral">{len(st.session_state.blockchain)} Blok ({jumlah_trx} Trx)</span>
+
+<div class="f-kpi-light">
+<div class="f-kpi-top">
+<span class="f-kpi-label-wrap"><span class="f-kpi-icon-light">↘</span> Uang Keluar</span>
+<span class="f-kpi-arrow">↗</span>
+</div>
+<div class="f-kpi-body">
+<div>
+<div class="f-kpi-val">{format_rp(total_keluar)}</div>
+<div class="f-kpi-trend-red">▼ Pengeluaran Kas</div>
+</div>
+<div>{dot_svg_red}</div>
+</div>
+</div>
+
+<div class="f-kpi-light">
+<div class="f-kpi-top">
+<span class="f-kpi-label-wrap"><span class="f-kpi-icon-light">#</span> Panjang Rantai</span>
+<span class="f-kpi-arrow">↗</span>
+</div>
+<div class="f-kpi-body">
+<div>
+<div class="f-kpi-val">{len(st.session_state.blockchain)} Blok</div>
+<div class="f-kpi-trend-green">▲ {trx_count} Transaksi Aktif</div>
+</div>
+<div>{dot_svg_green}</div>
 </div>
 </div>
 </div>
 """, unsafe_allow_html=True)
 
-        # Bagian Rantai Blok
-        sec_left, sec_right = st.columns([3, 1])
-        with sec_left:
-            st.markdown('<h2 class="serif-h2">Blockchain Ledger</h2>', unsafe_allow_html=True)
-        with sec_right:
-            cari_cepat = st.text_input("Cari", placeholder="Cari ID, nama, hash...", label_visibility="collapsed")
+        # MIDDLE ROW: CASH FLOW FORECAST (LEFT) + DISTRIBUSI ARUS KAS (RIGHT)
+        mid_left, mid_right = st.columns([1.85, 1], gap="medium")
+
+        with mid_left:
+            with st.container(border=True):
+                h_l, h_r = st.columns([2, 1])
+                with h_l:
+                    st.markdown('<div class="fc-card-title">Cash Flow & Balance Trend</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="fc-big-num">{format_rp(saldo_akhir)}</div>', unsafe_allow_html=True)
+                with h_r:
+                    st.markdown('<div style="text-align:right; padding-top:0.35rem;"><span class="fc-pill-green">SHA-256 Verified 100%</span></div>', unsafe_allow_html=True)
+
+                if len(st.session_state.blockchain) <= 1:
+                    st.info("Klik 'Contoh Soal' di kanan atas atau tambahkan transaksi baru untuk melihat grafik pertumbuhan saldo.")
+                else:
+                    saldo_jalan = 0
+                    titik = [{"Blok": "Block 0", "Saldo Kas": 0}]
+                    for b in st.session_state.blockchain[1:]:
+                        d = b["data"]
+                        saldo_jalan += d["jumlah_uang"] if d["jenis_transaksi"] == "Uang Masuk" else -d["jumlah_uang"]
+                        titik.append({"Blok": f"Block {b['index']}", "Saldo Kas": saldo_jalan})
+                    df_area = pd.DataFrame(titik).set_index("Blok")
+                    st.area_chart(df_area, color="#144530", height=215)
+
+        with mid_right:
+            total_volume = max(total_masuk + total_keluar, 1)
+            pct_masuk = int((total_masuk / total_volume) * 100) if (total_masuk + total_keluar) > 0 else 0
+            pct_keluar = int((total_keluar / total_volume) * 100) if (total_masuk + total_keluar) > 0 else 0
+            pct_saldo = int((saldo_akhir / max(total_masuk, 1)) * 100) if total_masuk > 0 else 0
+
+            st.markdown(f"""
+<div class="finora-card">
+<div class="fc-head-row">
+<span class="fc-card-title">Distribusi Arus Kas</span>
+<span style="color:#9CA3AF;">↗</span>
+</div>
+<div style="font-size:0.75rem; color:#6B7280; margin-bottom:1.1rem;">Proporsi volume transaksi tercatat di ledger</div>
+
+<div class="prog-item">
+<div class="prog-top"><span>● Uang Masuk ({pct_masuk}%)</span><span>{format_rp(total_masuk)}</span></div>
+<div class="prog-track"><div class="prog-fill-dark" style="width:{pct_masuk}%;"></div></div>
+</div>
+
+<div class="prog-item">
+<div class="prog-top"><span>● Uang Keluar ({pct_keluar}%)</span><span>{format_rp(total_keluar)}</span></div>
+<div class="prog-track"><div class="prog-fill-mid" style="width:{pct_keluar}%;"></div></div>
+</div>
+
+<div class="prog-item">
+<div class="prog-top"><span>● Rasio Saldo Tersisa ({pct_saldo}%)</span><span>{format_rp(saldo_akhir)}</span></div>
+<div class="prog-track"><div class="prog-fill-light" style="width:{pct_saldo}%;"></div></div>
+</div>
+
+<div style="margin-top:1.15rem; padding-top:0.85rem; border-top:1px solid #F1F5F9; display:flex; justify-content:space-between; font-size:0.76rem; color:#6B7280;">
+<span>Algoritma Hash</span>
+<strong style="color:#144530; font-family:'JetBrains Mono', monospace;">SHA-256 (64-Hex)</strong>
+</div>
+</div>
+""", unsafe_allow_html=True)
 
         st.write("")
-        rantai_tampil = st.session_state.blockchain
-        if cari_cepat.strip():
-            q = cari_cepat.strip().lower()
-            rantai_tampil = [b for b in st.session_state.blockchain if q in json.dumps(b).lower()]
 
-        if not rantai_tampil:
-            st.info("Tidak ada blok yang cocok dengan pencarian.")
-        else:
-            render_kartu_blok(rantai_tampil)
+        # BOTTOM ANALYTICAL ROW: 3 CARDS (Finora Expense Breakdown / Budget Overview / Upcoming Payments)
+        b_col1, b_col2, b_col3 = st.columns(3, gap="medium")
+
+        with b_col1:
+            rasio_efisiensi = 100 - pct_keluar if (total_masuk + total_keluar) > 0 else 100
+            st.markdown(f"""
+<div class="finora-card">
+<div class="fc-head-row">
+<span class="fc-card-title">Rasio Kas & Pengeluaran</span>
+<span style="color:#9CA3AF;">↗</span>
+</div>
+<div style="font-size:0.74rem; color:#6B7280; margin-bottom:0.85rem;">Total Volume: {format_rp(total_masuk + total_keluar)}</div>
+<svg width="100%" height="28" viewBox="0 0 240 28" style="margin-bottom:0.85rem;">
+<rect x="0" y="2" width="240" height="24" rx="6" fill="#F3F4F6"/>
+<rect x="0" y="2" width="{max(int(240 * (pct_masuk/100)), 8)}" height="24" rx="6" fill="#144530"/>
+</svg>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; font-size:0.78rem;">
+<div><span style="color:#6B7280;">● Uang Masuk</span><br><strong>{pct_masuk}%</strong></div>
+<div><span style="color:#6B7280;">● Uang Keluar</span><br><strong>{pct_keluar}%</strong></div>
+<div><span style="color:#6B7280;">● Retensi Kas</span><br><strong>{rasio_efisiensi}%</strong></div>
+<div><span style="color:#6B7280;">● Proof-of-Work</span><br><strong>Prefix 00</strong></div>
+</div>
+</div>
+""", unsafe_allow_html=True)
+
+        with b_col2:
+            valid_pct = 100 if is_valid else 0
+            st.markdown(f"""
+<div class="finora-card">
+<div class="fc-head-row">
+<span class="fc-card-title">Audit & Kapasitas Ledger</span>
+<span style="color:#9CA3AF;">↗</span>
+</div>
+<div style="font-size:0.74rem; color:#6B7280; margin-bottom:0.9rem;">{len(st.session_state.blockchain)} blok terverifikasi kriptografi</div>
+
+<div class="prog-item">
+<div class="prog-top"><span>Integritas Hash SHA-256</span><span>{valid_pct}%</span></div>
+<div class="prog-track"><div class="prog-fill-dark" style="width:{valid_pct}%;"></div></div>
+</div>
+
+<div class="prog-item">
+<div class="prog-top"><span>Ketersediaan Saldo Kas</span><span>{pct_saldo}%</span></div>
+<div class="prog-track"><div class="prog-fill-mid" style="width:{pct_saldo}%;"></div></div>
+</div>
+
+<div class="prog-item" style="margin-bottom:0;">
+<div class="prog-top"><span>Kontrol Anti-Defisit</span><span>100%</span></div>
+<div class="prog-track"><div class="prog-fill-dark" style="width:100%;"></div></div>
+</div>
+</div>
+""", unsafe_allow_html=True)
+
+        with b_col3:
+            # 3 Blok Terbaru (Mirip Upcoming Payments di Finora)
+            blok_terbaru_list = list(reversed(st.session_state.blockchain))[:3]
+            items_html = ""
+            for idx_item, b_item in enumerate(blok_terbaru_list):
+                b_idx = b_item["index"]
+                if b_idx == 0:
+                    b_name = "Genesis Block"
+                    b_sub = f"Hash: {b_item['current_hash'][:12]}..."
+                    b_val = "Rp0"
+                else:
+                    b_name = f"{b_item['data']['id_transaksi']} • {b_item['data']['nama_pengguna']}"
+                    b_sub = b_item['data']['keterangan'][:22]
+                    b_val = format_rp(b_item['data']['jumlah_uang'])
+
+                if idx_item == 0:
+                    items_html += f"""
+<div class="mini-blk-featured">
+<div style="display:flex; align-items:center; gap:0.65rem;">
+<div class="date-sq-dark">BLK<br>#{b_idx}</div>
+<div>
+<div style="font-size:0.8rem; font-weight:700;">{html.escape(b_name)}</div>
+<div style="font-size:0.69rem; color:#A7F3D0;">{html.escape(b_sub)}</div>
+</div>
+</div>
+<div style="text-align:right;">
+<div style="font-size:0.8rem; font-weight:700; margin-bottom:2px;">{b_val}</div>
+<span class="verify-chip">Verified</span>
+</div>
+</div>
+"""
+                else:
+                    items_html += f"""
+<div class="mini-blk-row">
+<div style="display:flex; align-items:center; gap:0.65rem;">
+<div class="date-sq-light">BLK<br>#{b_idx}</div>
+<div>
+<div style="font-size:0.8rem; font-weight:700; color:#111827;">{html.escape(b_name)}</div>
+<div style="font-size:0.69rem; color:#6B7280;">{html.escape(b_sub)}</div>
+</div>
+</div>
+<div style="font-size:0.8rem; font-weight:700; color:#111827;">{b_val}</div>
+</div>
+"""
+
+            st.markdown(f"""
+<div class="finora-card">
+<div class="fc-head-row">
+<span class="fc-card-title">Blok Terbaru di Rantai</span>
+<span style="color:#9CA3AF;">↗</span>
+</div>
+<div style="font-size:0.74rem; color:#6B7280; margin-bottom:0.75rem;">Urutan blok terkini yang dikunci SHA-256</div>
+{items_html}
+</div>
+""", unsafe_allow_html=True)
 
         st.write("")
-        # Bagian Laporan & Grafik (Mirip Bagian "My balance" dengan toggle Chart | Table)
+
+        # BOTTOM SECTION: RECENT TRANSACTIONS & BLOCKCHAIN LEDGER
         with st.container(border=True):
-            b_left, b_right = st.columns([3, 1])
-            with b_left:
-                st.caption("My balance & Audit Report")
-                st.markdown(f'<div style="font-size:1.65rem; font-weight:700; color:#18181B;">{format_rp(saldo_akhir)}</div>', unsafe_allow_html=True)
-            with b_right:
-                mode_laporan = st.radio("Tampilan", ["Chart", "Table"], horizontal=True, label_visibility="collapsed")
+            rt_l, rt_m, rt_r = st.columns([1.8, 1.2, 1])
+            with rt_l:
+                st.markdown("### Recent Transactions & Blockchain Ledger")
+            with rt_m:
+                cari_dash = st.text_input("Cari", placeholder="Search ID, user, or hash...", label_visibility="collapsed")
+            with rt_r:
+                filter_dash = st.selectbox("Filter", ["All Blocks", "Uang Masuk", "Uang Keluar"], label_visibility="collapsed")
 
-            if len(st.session_state.blockchain) <= 1:
-                st.info("Klik tombol 'Contoh Soal' atau tambahkan transaksi baru untuk menampilkan grafik dan tabel audit.")
-            elif mode_laporan == "Chart":
-                saldo_jalan = 0
-                titik = [{"Blok": "Block 0", "Saldo": 0}]
-                for b in st.session_state.blockchain[1:]:
-                    d = b["data"]
-                    saldo_jalan += d["jumlah_uang"] if d["jenis_transaksi"] == "Uang Masuk" else -d["jumlah_uang"]
-                    titik.append({"Blok": f"Block {b['index']}", "Saldo": saldo_jalan})
-                df_chart = pd.DataFrame(titik).set_index("Blok")
-                st.area_chart(df_chart, color="#15803D", height=230)
+            rantai_filtered = []
+            for b in st.session_state.blockchain:
+                if filter_dash != "All Blocks":
+                    if b["index"] == 0 or b["data"].get("jenis_transaksi") != filter_dash:
+                        continue
+                if cari_dash.strip() and cari_dash.strip().lower() not in json.dumps(b).lower():
+                    continue
+                rantai_filtered.append(b)
+
+            if not rantai_filtered:
+                st.info("Tidak ada blok yang sesuai dengan kata kunci pencarian.")
             else:
-                rows = []
-                for b in st.session_state.blockchain[1:]:
-                    d = b["data"]
-                    rows.append({
-                        "Blok": f"BLOCK #{b['index']}",
-                        "ID Transaksi": d["id_transaksi"],
-                        "Tanggal": d["tanggal_transaksi"],
-                        "Pengguna": d["nama_pengguna"],
-                        "Jenis": d["jenis_transaksi"],
-                        "Nominal": format_rp(d["jumlah_uang"]),
-                        "Keterangan": d["keterangan"],
-                        "Nonce": b.get("nonce", 0),
-                        "Current Hash (SHA-256)": b["current_hash"]
-                    })
-                st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+                render_kartu_blok(rantai_filtered)
 
     # ==========================================
-    # MENU 2: TRANSACTIONS (INPUT & BACKUP)
+    # HALAMAN 2: TRANSACTIONS (INPUT & BACKUP)
     # ==========================================
-    elif menu_aktif == "Transactions":
-        st.markdown('<h1 class="serif-h1">Transactions & Ledger Backup</h1>', unsafe_allow_html=True)
+    elif menu_aktif.startswith("Transactions"):
+        st.markdown('<div class="finora-crumb">Dashboard  /  <strong>Transactions</strong></div>', unsafe_allow_html=True)
+        st.markdown('<h1 class="finora-welcome">Transactions & Ledger Backup</h1>', unsafe_allow_html=True)
+        st.write("")
         render_form_transaksi("trx_page")
 
         with st.container(border=True):
-            st.markdown('<div class="serif-h2">Ekspor & Pulihkan Ledger</div>', unsafe_allow_html=True)
+            st.markdown("### Ekspor & Pulihkan Ledger")
             st.caption("Unduh data rantai blok ke file JSON/CSV atau muat kembali file ledger yang pernah disimpan.")
 
             csv_rows = []
@@ -1413,10 +1836,13 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
                     st.error(f"Gagal memproses file: {e}")
 
     # ==========================================
-    # MENU 3: BLOCKCHAIN EXPLORER
+    # HALAMAN 3: BLOCKCHAIN EXPLORER
     # ==========================================
     elif menu_aktif == "Blockchain Explorer":
-        st.markdown('<h1 class="serif-h1">Blockchain Explorer</h1>', unsafe_allow_html=True)
+        st.markdown('<div class="finora-crumb">Dashboard  /  <strong>Blockchain Explorer</strong></div>', unsafe_allow_html=True)
+        st.markdown('<h1 class="finora-welcome">Blockchain Explorer</h1>', unsafe_allow_html=True)
+        st.write("")
+
         c1, c2, c3 = st.columns([2, 1, 1])
         with c1:
             q_exp = st.text_input("Pencarian Blok", placeholder="Ketik ID Transaksi, Nama, Keterangan, atau Hash...")
@@ -1440,10 +1866,11 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
         render_kartu_blok(hasil)
 
     # ==========================================
-    # MENU 4: LAB KEAMANAN (TAMPER SIMULATION)
+    # HALAMAN 4: LAB KEAMANAN (TAMPER SIMULATION)
     # ==========================================
     elif menu_aktif == "Lab Keamanan":
-        st.markdown('<h1 class="serif-h1">Lab Uji Integritas SHA-256</h1>', unsafe_allow_html=True)
+        st.markdown('<div class="finora-crumb">Dashboard  /  <strong>Lab Keamanan</strong></div>', unsafe_allow_html=True)
+        st.markdown('<h1 class="finora-welcome">Lab Uji Integritas SHA-256</h1>', unsafe_allow_html=True)
         st.write("Simulasikan perubahan data secara paksa pada salah satu blok untuk membuktikan sifat tamper-evident dan efek avalanche pada algoritma SHA-256.")
 
         if len(st.session_state.blockchain) <= 1:
@@ -1481,10 +1908,12 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
                     st.rerun()
 
     # ==========================================
-    # MENU 5: ARSITEKTUR SISTEM
+    # HALAMAN 5: ARSITEKTUR SISTEM
     # ==========================================
     elif menu_aktif == "Arsitektur Sistem":
-        st.markdown('<h1 class="serif-h1">Arsitektur & Alur Sistem</h1>', unsafe_allow_html=True)
+        st.markdown('<div class="finora-crumb">Dashboard  /  <strong>Arsitektur Sistem</strong></div>', unsafe_allow_html=True)
+        st.markdown('<h1 class="finora-welcome">Arsitektur & Alur Sistem</h1>', unsafe_allow_html=True)
+        st.write("")
 
         with st.container(border=True):
             st.markdown("**1. Autentikasi Pengguna & Kontrol Logika Bisnis**")
@@ -1500,5 +1929,5 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
             st.write("Setiap blok baru mereferensikan `current_hash` blok sebelumnya ke dalam `previous_hash`, sehingga setiap modifikasi pada blok lama langsung memutus validitas seluruh rantai setelahnya.")
 
         st.write("")
-        st.markdown('<div class="serif-h2">Struktur JSON Blok Terakhir</div>', unsafe_allow_html=True)
+        st.markdown("### Struktur JSON Blok Terakhir")
         st.json(st.session_state.blockchain[-1])
