@@ -132,12 +132,14 @@ if "users_db" not in st.session_state:
         "gibran": {
             "nama": "Gibran Ahmad",
             "role": "Bendahara Utama",
-            "password_hash": hash_password("247006")
+            "password_hash": hash_password("247006"),
+            "recovery_pin": "247006"
         },
         "demo": {
             "nama": "Operator Demo",
             "role": "Bendahara Kas",
-            "password_hash": hash_password("demo123")
+            "password_hash": hash_password("demo123"),
+            "recovery_pin": "1234"
         }
     }
 
@@ -180,7 +182,7 @@ header[data-testid="stHeader"] {
 
 
 # ==============================================================================
-# TAMPILAN 1: HALAMAN LOGIN SPLIT-SCREEN (REFERENSI DRIBBBLE LOGIN)
+# TAMPILAN 1: HALAMAN LOGIN SPLIT-SCREEN (DENGAN LUPA SANDI & USERNAME)
 # ==============================================================================
 if st.session_state.current_user is None:
     st.markdown("""
@@ -192,9 +194,9 @@ section[data-testid="stSidebar"] {
     background-color: #ECEEF2;
 }
 .block-container {
-    padding-top: 2.2rem;
+    padding-top: 2rem;
     padding-bottom: 2.5rem;
-    max-width: 1060px;
+    max-width: 1080px;
 }
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #FFFFFF !important;
@@ -205,12 +207,15 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 div.stButton > button {
     border-radius: 10px !important;
-    font-size: 0.83rem !important;
+    font-size: 0.82rem !important;
     font-weight: 600 !important;
-    padding: 0.48rem 0.95rem !important;
+    padding: 0.45rem 0.9rem !important;
     border: 1px solid #E4E4E7 !important;
     background-color: #FFFFFF !important;
     color: #18181B !important;
+}
+div.stButton > button:hover {
+    background-color: #F4F4F5 !important;
 }
 div.stButton > button[kind="primary"] {
     background: linear-gradient(180deg, #3F3F46 0%, #18181B 100%) !important;
@@ -221,27 +226,27 @@ div.stButton > button[kind="primary"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.75rem;
-    padding: 0 0.25rem;
+    margin-bottom: 0.65rem;
+    padding: 0 0.2rem;
 }
 .login-pill-id {
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: #52525B;
     background-color: #F4F4F5;
     border: 1px solid #E4E4E7;
-    padding: 0.25rem 0.7rem;
+    padding: 0.24rem 0.68rem;
     border-radius: 999px;
 }
 .auth-logo-wrap {
     display: flex;
     justify-content: center;
-    margin-top: 0.5rem;
-    margin-bottom: 0.9rem;
+    margin-top: 0.35rem;
+    margin-bottom: 0.8rem;
 }
 .auth-logo-badge {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     background: linear-gradient(180deg, #3F3F46 0%, #18181B 100%);
     border-radius: 13px;
     display: flex;
@@ -251,17 +256,17 @@ div.stButton > button[kind="primary"] {
 }
 .auth-heading {
     text-align: center;
-    font-size: 1.45rem;
+    font-size: 1.42rem;
     font-weight: 700;
     color: #18181B;
     letter-spacing: -0.02em;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
 }
 .auth-subtext {
     text-align: center;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: #71717A;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.1rem;
 }
 .or-divider {
     display: flex;
@@ -271,7 +276,7 @@ div.stButton > button[kind="primary"] {
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.08em;
-    margin: 0.95rem 0;
+    margin: 0.85rem 0;
 }
 .or-divider::before,
 .or-divider::after {
@@ -295,7 +300,7 @@ div.stButton > button[kind="primary"] {
     border-radius: 20px;
     padding: 2.1rem 1.85rem;
     color: #FFFFFF;
-    min-height: 515px;
+    min-height: 530px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -431,6 +436,9 @@ div.stButton > button[kind="primary"] {
 </div>
 """, unsafe_allow_html=True)
 
+            # ------------------------------------------
+            # MODE 1: SIGN IN (LOGIN)
+            # ------------------------------------------
             if st.session_state.auth_mode == "login":
                 st.markdown('<div class="auth-heading">Sign in to your account</div>', unsafe_allow_html=True)
                 st.markdown('<div class="auth-subtext">Enter your details to login to KasChain Dashboard</div>', unsafe_allow_html=True)
@@ -438,12 +446,7 @@ div.stButton > button[kind="primary"] {
                 with st.form("login_screen_form"):
                     in_user = st.text_input("Username", placeholder="gibran atau demo")
                     in_pass = st.text_input("Password", type="password", placeholder="••••••••")
-
-                    c_r1, c_r2 = st.columns([1.15, 1])
-                    with c_r1:
-                        st.checkbox("Keep me logged in", value=True)
-                    with c_r2:
-                        st.markdown('<div style="text-align:right; font-size:0.75rem; color:#71717A; padding-top:0.35rem;">Default: gibran / 247006</div>', unsafe_allow_html=True)
+                    st.checkbox("Keep me logged in", value=True)
 
                     if st.form_submit_button("Sign in", type="primary", use_container_width=True):
                         uname = in_user.strip().lower()
@@ -456,7 +459,16 @@ div.stButton > button[kind="primary"] {
                             }
                             st.rerun()
                         else:
-                            st.error("Username atau password salah.")
+                            st.error("Username atau password salah. Klik 'Forgot password?' jika lupa.")
+
+                # Baris Tombol Lupa Sandi / Username
+                fp_c1, fp_c2 = st.columns([1.2, 1])
+                with fp_c1:
+                    st.caption("Default: `gibran` / `247006`")
+                with fp_c2:
+                    if st.button("Forgot password?", use_container_width=True, key="btn_forgot_pw"):
+                        st.session_state.auth_mode = "reset"
+                        st.rerun()
 
                 st.markdown('<div class="or-divider">OR</div>', unsafe_allow_html=True)
 
@@ -477,29 +489,40 @@ div.stButton > button[kind="primary"] {
                         st.session_state.auth_mode = "register"
                         st.rerun()
 
-            else:
+            # ------------------------------------------
+            # MODE 2: SIGN UP (DAFTAR AKUN BARU + PIN PEMULIHAN)
+            # ------------------------------------------
+            elif st.session_state.auth_mode == "register":
                 st.markdown('<div class="auth-heading">Create your account</div>', unsafe_allow_html=True)
-                st.markdown('<div class="auth-subtext">Register a new Bendahara account for KasChain</div>', unsafe_allow_html=True)
+                st.markdown('<div class="auth-subtext">Register a new Bendahara account with Recovery PIN</div>', unsafe_allow_html=True)
 
                 with st.form("signup_screen_form"):
                     reg_nama = st.text_input("Full Name", placeholder="Andi Pratama")
-                    reg_user = st.text_input("Username", placeholder="andi01")
+                    r_col1, r_col2 = st.columns(2)
+                    with r_col1:
+                        reg_user = st.text_input("Username", placeholder="andi01")
+                    with r_col2:
+                        reg_pin = st.text_input("Recovery PIN (Lupa Sandi)", placeholder="Contoh: 1234", max_chars=12)
                     reg_pass = st.text_input("Password", type="password", placeholder="Min. 4 characters")
 
                     if st.form_submit_button("Sign up & Enter Dashboard", type="primary", use_container_width=True):
                         u_clean = reg_user.strip().lower()
                         n_clean = reg_nama.strip()
+                        pin_clean = reg_pin.strip()
                         if not n_clean or not u_clean or " " in u_clean:
                             st.error("Nama lengkap dan username (tanpa spasi) wajib diisi.")
                         elif u_clean in st.session_state.users_db:
                             st.error("Username sudah terdaftar.")
+                        elif len(pin_clean) < 4:
+                            st.error("Recovery PIN minimal 4 karakter untuk keamanan reset sandi.")
                         elif len(reg_pass) < 4:
                             st.error("Password minimal 4 karakter.")
                         else:
                             st.session_state.users_db[u_clean] = {
                                 "nama": n_clean,
                                 "role": "Bendahara",
-                                "password_hash": hash_password(reg_pass)
+                                "password_hash": hash_password(reg_pass),
+                                "recovery_pin": pin_clean
                             }
                             st.session_state.current_user = {
                                 "username": u_clean,
@@ -518,6 +541,74 @@ div.stButton > button[kind="primary"] {
                         st.session_state.auth_mode = "login"
                         st.rerun()
 
+            # ------------------------------------------
+            # MODE 3: LUPA SANDI & LUPA USERNAME
+            # ------------------------------------------
+            else:
+                st.markdown('<div class="auth-heading">Account Recovery</div>', unsafe_allow_html=True)
+                st.markdown('<div class="auth-subtext">Reset kata sandi atau cek username yang terdaftar</div>', unsafe_allow_html=True)
+
+                tab_reset_pw, tab_find_user = st.tabs(["Reset Kata Sandi", "Cari Username"])
+
+                with tab_reset_pw:
+                    with st.form("reset_password_form"):
+                        rec_id = st.text_input("Username atau Nama Lengkap", placeholder="gibran atau Gibran Ahmad")
+                        rec_pin = st.text_input("Recovery PIN", type="password", placeholder="PIN pemulihan akun")
+                        new_pw = st.text_input("Password Baru", type="password", placeholder="Min. 4 karakter")
+
+                        if st.form_submit_button("Simpan Password Baru & Masuk", type="primary", use_container_width=True):
+                            query_id = rec_id.strip().lower()
+                            matched_uname = None
+
+                            if query_id in st.session_state.users_db:
+                                matched_uname = query_id
+                            else:
+                                for uname_k, udata in st.session_state.users_db.items():
+                                    if udata["nama"].strip().lower() == query_id:
+                                        matched_uname = uname_k
+                                        break
+
+                            if matched_uname is None:
+                                st.error("Akun tidak ditemukan. Cek kembali username atau nama lengkap.")
+                            elif st.session_state.users_db[matched_uname].get("recovery_pin") != rec_pin.strip():
+                                st.error("Recovery PIN salah. (PIN bawaan gibran: 247006 | demo: 1234)")
+                            elif len(new_pw) < 4:
+                                st.error("Password baru minimal 4 karakter.")
+                            else:
+                                st.session_state.users_db[matched_uname]["password_hash"] = hash_password(new_pw)
+                                akun_pulih = st.session_state.users_db[matched_uname]
+                                st.session_state.current_user = {
+                                    "username": matched_uname,
+                                    "nama": akun_pulih["nama"],
+                                    "role": akun_pulih["role"]
+                                }
+                                st.session_state.auth_mode = "login"
+                                st.rerun()
+
+                    st.caption("PIN bawaan demo: `247006` (untuk `gibran`) atau `1234` (untuk `demo`).")
+
+                with tab_find_user:
+                    with st.form("find_username_form"):
+                        cari_nama = st.text_input("Masukkan Nama Lengkap", placeholder="Contoh: Gibran Ahmad")
+                        if st.form_submit_button("Cek Username Terdaftar", use_container_width=True):
+                            q_nama = cari_nama.strip().lower()
+                            ketemu = [
+                                (u_k, u_v)
+                                for u_k, u_v in st.session_state.users_db.items()
+                                if q_nama and q_nama in u_v["nama"].lower()
+                            ]
+                            if ketemu:
+                                for u_k, u_v in ketemu:
+                                    st.success(f"Ditemukan: **{u_v['nama']}** — Username: `{u_k}` ({u_v['role']})")
+                            else:
+                                st.error("Nama tersebut belum terdaftar di sistem.")
+
+                st.write("")
+                if st.button("← Back to Sign in", use_container_width=True, key="btn_back_login"):
+                    st.session_state.auth_mode = "login"
+                    st.rerun()
+
+        # SISI KANAN: DARK SHOWCASE CARD
         with col_right:
             total_blok = len(st.session_state.blockchain)
             st.markdown(f"""
@@ -598,7 +689,6 @@ else:
     max-width: 1420px;
 }
 
-/* Finora Sidebar */
 section[data-testid="stSidebar"] {
     background-color: #F8F9F8;
     border-right: 1px solid #E5E8E6;
@@ -717,7 +807,6 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
     margin-right: 7px;
 }
 
-/* Finora Dark Green Bottom Card in Sidebar */
 .sb-pro-card {
     background: linear-gradient(155deg, #164A34 0%, #0C2B1E 100%);
     border-radius: 14px;
@@ -771,7 +860,6 @@ div[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
     border-radius: 999px;
 }
 
-/* Buttons Finora Theme */
 div.stButton > button {
     border-radius: 10px !important;
     font-size: 0.81rem !important;
@@ -805,7 +893,6 @@ div.stDownloadButton > button {
     color: #111827 !important;
 }
 
-/* Top Greeting & Breadcrumb */
 .finora-crumb {
     font-size: 0.76rem;
     color: #6B7280;
@@ -845,7 +932,6 @@ div.stDownloadButton > button {
     display: inline-block;
 }
 
-/* 4 KPI Cards Row (Finora Signature) */
 .kpi-grid-4 {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -952,7 +1038,6 @@ div.stDownloadButton > button {
     color: #DC2626;
 }
 
-/* Finora Section Cards */
 .finora-card {
     background-color: #FFFFFF;
     border: 1px solid #E5E8E6;
@@ -988,7 +1073,6 @@ div.stDownloadButton > button {
     letter-spacing: -0.025em;
 }
 
-/* Horizontal Progress Bars (Payments by Country equivalent) */
 .prog-item {
     margin-bottom: 0.85rem;
 }
@@ -1023,7 +1107,6 @@ div.stDownloadButton > button {
     border-radius: 999px;
 }
 
-/* Recent Blocks Mini List (Upcoming Payments equivalent) */
 .mini-blk-featured {
     background: linear-gradient(135deg, #144530 0%, #0E3323 100%);
     color: #FFFFFF;
@@ -1075,7 +1158,6 @@ div.stDownloadButton > button {
     border-radius: 6px;
 }
 
-/* Blockchain Ledger Cards */
 .ledger-card {
     background-color: #FFFFFF;
     border: 1px solid #E5E8E6;
@@ -1217,9 +1299,6 @@ div.stDownloadButton > button {
 </style>
 """, unsafe_allow_html=True)
 
-    # ==========================================
-    # SIDEBAR FINORA STYLE
-    # ==========================================
     with st.sidebar:
         st.markdown("""
 <div class="finora-brand">
@@ -1277,9 +1356,6 @@ div.stDownloadButton > button {
             st.session_state.show_input_panel = False
             st.rerun()
 
-    # ==========================================
-    # HELPER FORM INPUT TRANSAKSI
-    # ==========================================
     def render_form_transaksi(key_prefix: str = "main"):
         with st.container(border=True):
             st.markdown("### Catat Transaksi Baru ke Blockchain")
@@ -1360,9 +1436,6 @@ div.stDownloadButton > button {
                     st.session_state.show_input_panel = False
                     st.rerun()
 
-    # ==========================================
-    # HELPER KARTU BLOCKCHAIN LEDGER
-    # ==========================================
     def render_kartu_blok(daftar_blok: list):
         for blok in daftar_blok:
             idx = blok["index"]
@@ -1486,7 +1559,6 @@ div.stDownloadButton > button {
             st.write("")
             render_form_transaksi("overview_drawer")
 
-        # 4 KPI CARDS (Finora Dot-Matrix Cards)
         dot_svg_dark = """
 <svg width="64" height="34" viewBox="0 0 64 34" fill="none">
 <circle cx="6" cy="28" r="2.2" fill="#4ADE80"/><circle cx="6" cy="21" r="2.2" fill="#4ADE80"/><circle cx="6" cy="14" r="2.2" fill="#22543D"/>
@@ -1578,7 +1650,6 @@ div.stDownloadButton > button {
 </div>
 """, unsafe_allow_html=True)
 
-        # MIDDLE ROW: CASH FLOW FORECAST (LEFT) + DISTRIBUSI ARUS KAS (RIGHT)
         mid_left, mid_right = st.columns([1.85, 1], gap="medium")
 
         with mid_left:
@@ -1640,7 +1711,6 @@ div.stDownloadButton > button {
 
         st.write("")
 
-        # BOTTOM ANALYTICAL ROW: 3 CARDS (Finora Expense Breakdown / Budget Overview / Upcoming Payments)
         b_col1, b_col2, b_col3 = st.columns(3, gap="medium")
 
         with b_col1:
@@ -1693,7 +1763,6 @@ div.stDownloadButton > button {
 """, unsafe_allow_html=True)
 
         with b_col3:
-            # 3 Blok Terbaru (Mirip Upcoming Payments di Finora)
             blok_terbaru_list = list(reversed(st.session_state.blockchain))[:3]
             items_html = ""
             for idx_item, b_item in enumerate(blok_terbaru_list):
@@ -1750,7 +1819,6 @@ div.stDownloadButton > button {
 
         st.write("")
 
-        # BOTTOM SECTION: RECENT TRANSACTIONS & BLOCKCHAIN LEDGER
         with st.container(border=True):
             rt_l, rt_m, rt_r = st.columns([1.8, 1.2, 1])
             with rt_l:
