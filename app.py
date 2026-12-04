@@ -8,6 +8,13 @@ from datetime import date, datetime, timedelta, timezone
 import pandas as pd
 import streamlit as st
 
+from blockchain import (
+    GENESIS_PREV, JENIS, blok_genesis, buat_data_transaksi, cek_blok, hari_ini,
+    ratakan, tambah_blok, validasi, validasi_input, waktu_sekarang,
+)
+from blockchain import sha256 as sha
+from blockchain import hitung_hash, buat_blok
+
 st.set_page_config(page_title="KasChain", layout="wide")
 
 # ---------------------------------------------------------------
@@ -61,6 +68,23 @@ button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover,
 .panah {align-self: center; padding: 0 8px; color: #8A97A5; font-size: 20px;}
 .login-judul {font-size: 32px; font-weight: 700; color: #1F2933; letter-spacing: -0.01em;}
 .login-sub {font-size: 14px; color: #6B7785; margin-bottom: 18px;}
+
+.topbrand {font-size: 24px; font-weight: 700; color: #1F4E79; letter-spacing: -0.01em;}
+.topbrand span {font-size: 12px; font-weight: 400; color: #6B7785; margin-left: 10px;}
+.topuser {text-align: right; font-size: 13px; color: #1F2933; line-height: 1.35;}
+div[data-testid="stRadio"] [role="radiogroup"] {gap: 8px; flex-wrap: wrap;}
+div[data-testid="stRadio"] [role="radiogroup"] > label {background: #FFFFFF; border: 1px solid #D5DBE1;
+    border-radius: 999px; padding: 5px 14px; margin: 0;}
+div[data-testid="stRadio"] [role="radiogroup"] > label:hover {border-color: #1F4E79;}
+div[data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) {background: #1F4E79; border-color: #1F4E79;}
+div[data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) * {color: #FFFFFF;}
+
+.ex {background: #FFFFFF; border: 1px solid #D5DBE1; border-left: 4px solid #2E7D32; border-radius: 6px;
+     padding: 12px 16px; margin-bottom: 10px; color: #1F2933;}
+.ex.bad {border-left-color: #C62828;}
+.ex h4 {margin: 0 0 6px; font-size: 15px;}
+.ex .row {font-size: 13px; margin: 3px 0;}
+.ex code {word-break: break-all; font-size: 12px; background: #F4F6F8; padding: 1px 5px;}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -68,26 +92,15 @@ st.markdown(CSS, unsafe_allow_html=True)
 # ---------------------------------------------------------------
 # Konstanta
 # ---------------------------------------------------------------
-DATA_FILE = "kaschain_data.json"
+DATA_FILE = "kaschain_blockchain.json"
 USERS_FILE = "kaschain_users.json"
 LOG_FILE = "kaschain_log.json"
-GENESIS_PREV = "0" * 64
-JENIS = ["Uang Masuk", "Uang Keluar"]
 KODE_BENDAHARA = "KAS2026"  # kode rahasia untuk mendaftar sebagai Bendahara
-WIB = timezone(timedelta(hours=7))
 
 
 # ---------------------------------------------------------------
 # Fungsi umum
 # ---------------------------------------------------------------
-def hari_ini():
-    return datetime.now(WIB).date()
-
-
-def waktu_sekarang():
-    return datetime.now(WIB).strftime("%Y-%m-%d %H:%M:%S")
-
-
 def baca_json(path, default):
     if os.path.exists(path):
         try:
@@ -149,45 +162,13 @@ def kartu(label, nilai, ket="", warna="", kecil=False):
 # ---------------------------------------------------------------
 # Blockchain: hash, blok, validasi
 # ---------------------------------------------------------------
-def sha(teks):
-    return hashlib.sha256(teks.encode()).hexdigest()
-
-
-def hitung_hash(b):
-    payload = {
-        k: b[k]
-        for k in ("index", "id", "nama", "jenis", "jumlah", "tanggal", "keterangan", "prev_hash")
-    }
-    return sha(json.dumps(payload, sort_keys=True, ensure_ascii=False))
-
-
-def buat_blok(index, id_trx, nama, jenis, jumlah, tanggal, keterangan, prev_hash):
-    b = {
-        "index": index,
-        "id": id_trx,
-        "nama": nama,
-        "jenis": jenis,
-        "jumlah": int(jumlah),
-        "tanggal": tanggal,
-        "keterangan": keterangan,
-        "prev_hash": prev_hash,
-    }
-    b["hash"] = hitung_hash(b)
-    return b
-
-
-def blok_genesis():
-    return buat_blok(0, "GENESIS", "Sistem", "Genesis", 0, hari_ini().isoformat(),
-                     "Blok awal", GENESIS_PREV)
-
-
 def simpan_data(chain):
     tulis_json(DATA_FILE, chain)
 
 
 def muat_data():
     data = baca_json(DATA_FILE, None)
-    if isinstance(data, list) and data:
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "data" in data[0]:
         return data
     chain = [blok_genesis()]
     simpan_data(chain)
@@ -196,25 +177,6 @@ def muat_data():
 
 def id_berikutnya(chain):
     return f"TRX{len(chain):03d}"
-
-
-def cek_blok(c, i):
-    """Mengembalikan (hash sesuai isi, terhubung ke blok sebelumnya)."""
-    b = c[i]
-    hash_ok = hitung_hash(b) == b["hash"]
-    prev = GENESIS_PREV if i == 0 else c[i - 1]["hash"]
-    return hash_ok, b["prev_hash"] == prev
-
-
-def validasi(c):
-    """Mengembalikan (valid, nomor_blok_bermasalah, alasan)."""
-    for i in range(len(c)):
-        hash_ok, link_ok = cek_blok(c, i)
-        if not hash_ok:
-            return False, i, "isi data tidak cocok dengan hash"
-        if not link_ok:
-            return False, i, "hubungan dengan blok sebelumnya terputus"
-    return True, None, None
 
 
 # ---------------------------------------------------------------
@@ -398,28 +360,22 @@ def cb_simpan():
     nama = st.session_state.f_nama.strip()
     keterangan = st.session_state.f_ket.strip()
     jumlah = int(st.session_state.f_jumlah)
-    if not nama:
-        st.session_state.pesan_trx = ("error", "Nama pengguna wajib diisi.")
-        return
-    if jumlah <= 0:
-        st.session_state.pesan_trx = ("error", "Jumlah harus lebih dari 0.")
-        return
-    if not keterangan:
-        st.session_state.pesan_trx = ("error", "Keterangan wajib diisi.")
+    jenis = st.session_state.f_jenis
+    pesan = validasi_input(nama, jenis, jumlah, keterangan)
+    if pesan:
+        st.session_state.pesan_trx = ("error", pesan)
         return
     c = muat_data()
-    blok = buat_blok(
-        len(c), id_berikutnya(c), nama, st.session_state.f_jenis, jumlah,
-        st.session_state.f_tanggal.isoformat(), keterangan, c[-1]["hash"],
-    )
-    c.append(blok)
+    data = buat_data_transaksi(id_berikutnya(c), nama, jenis, jumlah,
+                               st.session_state.f_tanggal.isoformat(), keterangan)
+    blok = tambah_blok(c, data)
     simpan_data(c)
     catat(st.session_state.login["username"],
-          f"Menambah {blok['id']} ({blok['jenis']} {rp(jumlah)})")
+          f"Menambah {data['id']} ({jenis} {rp(jumlah)})")
     st.session_state.f_nama = ""
     st.session_state.f_ket = ""
     st.session_state.f_jumlah = 0
-    st.session_state.pesan_trx = ("success", f"Transaksi {blok['id']} tersimpan sebagai blok #{blok['index']}.")
+    st.session_state.pesan_trx = ("success", f"Transaksi {data['id']} tersimpan sebagai blok #{blok['index']}.")
 
 
 CONTOH = [
@@ -444,7 +400,7 @@ def cb_contoh():
     c = muat_data()
     for nama, jenis, jumlah, hari_lalu, ket in CONTOH:
         tgl = (hari_ini() - timedelta(days=hari_lalu)).isoformat()
-        c.append(buat_blok(len(c), id_berikutnya(c), nama, jenis, jumlah, tgl, ket, c[-1]["hash"]))
+        tambah_blok(c, buat_data_transaksi(id_berikutnya(c), nama, jenis, jumlah, tgl, ket))
     simpan_data(c)
     catat(st.session_state.login["username"], "Mengisi data contoh")
     st.session_state.pesan_data = ("success", f"{len(CONTOH)} transaksi contoh ditambahkan.")
@@ -463,17 +419,18 @@ def cb_ubah(idx):
     baru = int(st.session_state[f"uji_nominal_{idx}"])
     b = c[idx]
     if "jumlah_asli" not in b:
-        b["jumlah_asli"] = b["jumlah"]
-    b["jumlah"] = baru
+        b["jumlah_asli"] = b["data"]["jumlah"]
+    b["data"]["jumlah"] = baru
     simpan_data(c)
-    catat(st.session_state.login["username"], f"Simulasi: mengubah nominal {b['id']} menjadi {rp(baru)}")
+    catat(st.session_state.login["username"],
+          f"Simulasi: mengubah nominal {b['data']['id']} menjadi {rp(baru)}")
 
 
 def cb_pulih():
     c = muat_data()
     for b in c:
         if "jumlah_asli" in b:
-            b["jumlah"] = b.pop("jumlah_asli")
+            b["data"]["jumlah"] = b.pop("jumlah_asli")
     simpan_data(c)
     catat(st.session_state.login["username"], "Memulihkan data asli setelah simulasi")
     for k in [k for k in st.session_state.keys() if k.startswith("uji_nominal_")]:
@@ -533,7 +490,8 @@ def cb_hapus_user():
 # Data turunan
 # ---------------------------------------------------------------
 chain = muat_data()
-transaksi = [b for b in chain if b["jenis"] in JENIS]
+flat = [ratakan(b) for b in chain]
+transaksi = [f for f in flat if f["jenis"] in JENIS]
 total_masuk = sum(b["jumlah"] for b in transaksi if b["jenis"] == "Uang Masuk")
 total_keluar = sum(b["jumlah"] for b in transaksi if b["jenis"] == "Uang Keluar")
 saldo = total_masuk - total_keluar
@@ -642,14 +600,14 @@ def form_input():
         tampilkan_pesan("pesan_trx")
 
     with kanan:
-        preview = buat_blok(
-            len(chain), id_berikutnya(chain), st.session_state.f_nama.strip(),
-            st.session_state.f_jenis, st.session_state.f_jumlah,
-            st.session_state.f_tanggal.isoformat(), st.session_state.f_ket.strip(),
-            chain[-1]["hash"],
-        )
+        data_preview = buat_data_transaksi(
+            id_berikutnya(chain), st.session_state.f_nama.strip(), st.session_state.f_jenis,
+            st.session_state.f_jumlah, st.session_state.f_tanggal.isoformat(),
+            st.session_state.f_ket.strip())
+        preview = buat_blok(len(chain), data_preview, chain[-1]["hash"])
         st.markdown("**Pratinjau blok baru**")
-        st.caption(f"Blok #{preview['index']}. Hash berubah otomatis saat data diisi.")
+        st.caption(f"Blok #{preview['index']}. Hash berubah otomatis saat data diisi. "
+                   "Timestamp final diambil saat tombol Simpan ditekan.")
         st.caption("Hash blok sebelumnya")
         st.code(chain[-1]["hash"], language=None)
         st.caption("Hash blok ini (SHA-256)")
@@ -704,62 +662,92 @@ def halaman_transaksi():
 # ---------------------------------------------------------------
 def html_rantai():
     bagian = []
-    for i, b in enumerate(chain):
+    for i, f in enumerate(flat):
         hash_ok, link_ok = cek_blok(chain, i)
         ok = hash_ok and link_ok
-        if b["jenis"] in JENIS:
-            info = f"{html.escape(b['jenis'])}, {rp(b['jumlah'])}"
+        if f["jenis"] in JENIS:
+            info = f"{html.escape(f['jenis'])}, {rp(f['jumlah'])}"
         else:
             info = "Blok awal"
         bagian.append(
             f'<div class="blok{"" if ok else " bad"}">'
-            f'<div class="jud">Blok #{i} &nbsp;{html.escape(b["id"])}</div>'
+            f'<div class="jud">Blok #{i} &nbsp;{html.escape(f["id"])}</div>'
             f'<div class="sub">{info}</div>'
-            f'<div class="lb">Hash sebelumnya</div><code>{b["prev_hash"][:16]}...</code>'
-            f'<div class="lb">Hash blok</div><code>{b["hash"][:16]}...</code>'
+            f'<div class="lb">Hash sebelumnya</div><code>{f["prev_hash"][:16]}...</code>'
+            f'<div class="lb">Hash blok</div><code>{f["hash"][:16]}...</code>'
             f'<div class="lb">Status: {"Valid" if ok else "Rusak"}</div>'
             f'</div>'
         )
-        if i < len(chain) - 1:
+        if i < len(flat) - 1:
             bagian.append('<div class="panah">&#8594;</div>')
     return '<div class="rantai">' + "".join(bagian) + "</div>"
 
 
-def halaman_rantai():
-    judul("Rantai Blok", "Setiap blok menyimpan hash blok sebelumnya sehingga data saling terkunci")
-    banner_status()
-    st.markdown("**Visualisasi rantai**")
-    st.markdown(html_rantai(), unsafe_allow_html=True)
-
-    st.markdown("**Tabel blok**")
-    baris = []
-    for i, b in enumerate(chain):
-        hash_ok, link_ok = cek_blok(chain, i)
-        baris.append({
-            "Blok": i,
-            "ID": b["id"],
-            "Tanggal": b["tanggal"],
-            "Nama": b["nama"],
-            "Jenis": b["jenis"],
-            "Jumlah": rp(b["jumlah"]) if b["jenis"] in JENIS else "-",
-            "Keterangan": b["keterangan"],
-            "Hash Sebelumnya": pendek(b["prev_hash"]),
-            "Hash Blok": pendek(b["hash"]),
-            "Status": "Valid" if (hash_ok and link_ok) else "Rusak",
-        })
-    st.dataframe(pd.DataFrame(baris), hide_index=True)
-
-    st.markdown("**Detail hash lengkap**")
-    i = st.selectbox(
-        "Pilih blok",
-        options=list(range(len(chain))),
-        format_func=lambda x: f"Blok #{x} - {chain[x]['id']}",
-        key="detail_blok",
+def html_explorer(i):
+    f = flat[i]
+    hash_ok, link_ok = cek_blok(chain, i)
+    ok = hash_ok and link_ok
+    if i == 0:
+        judul_blok = "BLOCK 0 - Genesis Block"
+        isi = ""
+    else:
+        judul_blok = f"BLOCK {i} - {html.escape(f['id'])}"
+        isi = (
+            f'<div class="row"><b>Nama:</b> {html.escape(f["nama"])}</div>'
+            f'<div class="row"><b>Transaksi:</b> {html.escape(f["jenis"])}</div>'
+            f'<div class="row"><b>Jumlah:</b> {rp(f["jumlah"])}</div>'
+            f'<div class="row"><b>Keterangan:</b> {html.escape(f["keterangan"])}</div>'
+        )
+    return (
+        f'<div class="ex{"" if ok else " bad"}"><h4>{judul_blok}</h4>{isi}'
+        f'<div class="row"><b>Timestamp:</b> {html.escape(f["timestamp"])}</div>'
+        f'<div class="row"><b>Previous Hash:</b> <code>{f["prev_hash"]}</code></div>'
+        f'<div class="row"><b>Current Hash:</b> <code>{f["hash"]}</code></div>'
+        f'<div class="row"><b>Status:</b> {"Valid" if ok else "Rusak"}</div></div>'
     )
-    st.caption("Hash sebelumnya")
-    st.code(chain[i]["prev_hash"], language=None)
-    st.caption("Hash blok")
-    st.code(chain[i]["hash"], language=None)
+
+
+def halaman_rantai():
+    judul("Blockchain Explorer", "KasChain: penelusur blok. Setiap blok menyimpan hash blok sebelumnya.")
+    banner_status()
+    t1, t2, t3 = st.tabs(["Daftar Blok", "Visual Rantai", "Tabel dan Detail Hash"])
+
+    with t1:
+        for i in range(len(flat)):
+            st.markdown(html_explorer(i), unsafe_allow_html=True)
+
+    with t2:
+        st.markdown(html_rantai(), unsafe_allow_html=True)
+
+    with t3:
+        baris = []
+        for i, f in enumerate(flat):
+            hash_ok, link_ok = cek_blok(chain, i)
+            baris.append({
+                "Block Index": i,
+                "Timestamp": f["timestamp"],
+                "ID": f["id"],
+                "Nama": f["nama"],
+                "Jenis": f["jenis"],
+                "Jumlah": rp(f["jumlah"]) if f["jenis"] in JENIS else "-",
+                "Keterangan": f["keterangan"],
+                "Previous Hash": pendek(f["prev_hash"]),
+                "Current Hash": pendek(f["hash"]),
+                "Status": "Valid" if (hash_ok and link_ok) else "Rusak",
+            })
+        st.dataframe(pd.DataFrame(baris), hide_index=True)
+
+        st.markdown("**Detail hash lengkap**")
+        i = st.selectbox(
+            "Pilih blok",
+            options=list(range(len(chain))),
+            format_func=lambda x: f"Blok #{x} - {flat[x]['id']}",
+            key="detail_blok",
+        )
+        st.caption("Previous hash")
+        st.code(chain[i]["previous_hash"], language=None)
+        st.caption("Current hash")
+        st.code(chain[i]["hash"], language=None)
 
 
 # ---------------------------------------------------------------
@@ -769,11 +757,11 @@ def tab_validasi():
     banner_status()
     st.button("Jalankan Validasi Ulang")
     baris = []
-    for i, b in enumerate(chain):
+    for i in range(len(chain)):
         hash_ok, link_ok = cek_blok(chain, i)
         baris.append({
             "Blok": i,
-            "ID": b["id"],
+            "ID": flat[i]["id"],
             "Hash sesuai isi data": "Ya" if hash_ok else "Tidak",
             "Terhubung ke blok sebelumnya": "Ya" if link_ok else "Tidak",
             "Status": "Valid" if (hash_ok and link_ok) else "Rusak",
@@ -791,14 +779,15 @@ def tab_simulasi():
         return
     idx = st.selectbox(
         "Pilih blok",
-        options=[b["index"] for b in transaksi],
-        format_func=lambda x: f"Blok #{x} - {chain[x]['id']} ({rp(chain[x]['jumlah'])})",
+        options=[f["index"] for f in transaksi],
+        format_func=lambda x: f"Blok #{x} - {flat[x]['id']} ({rp(flat[x]['jumlah'])})",
         key="uji_blok",
     )
     b = chain[idx]
     baru = st.number_input("Nominal baru (Rp)", min_value=0, step=1000,
-                           value=int(b["jumlah"]), key=f"uji_nominal_{idx}")
-    hash_baru = hitung_hash({**b, "jumlah": int(baru)})
+                           value=int(b["data"]["jumlah"]), key=f"uji_nominal_{idx}")
+    kopi = {**b, "data": {**b["data"], "jumlah": int(baru)}}
+    hash_baru = hitung_hash(kopi)
     st.caption("Hash tersimpan pada blok")
     st.code(b["hash"], language=None)
     st.caption("Hash jika dihitung ulang dengan nominal baru")
@@ -1012,13 +1001,13 @@ manipulasi langsung terdeteksi.
 
 **Isi setiap blok**
 
-| Kolom | Keterangan |
+| Atribut | Keterangan |
 |---|---|
-| Index | Nomor urut blok |
-| ID | Nomor transaksi (TRX001, TRX002, dan seterusnya) |
-| Nama, Jenis, Jumlah, Tanggal, Keterangan | Data transaksi |
-| Hash sebelumnya | Hash blok sebelum blok ini |
-| Hash | SHA-256 dari seluruh isi blok di atas |
+| Block Index | Nomor urut blok (Genesis Block bernomor 0) |
+| Timestamp | Waktu pembuatan blok |
+| Data | Informasi transaksi: ID, nama, jenis, jumlah, tanggal, keterangan |
+| Previous Hash | Hash blok sebelumnya |
+| Current Hash | SHA-256 dari index, timestamp, data, dan previous hash |
 
 **Alur kerja**
 
@@ -1041,7 +1030,7 @@ manipulasi langsung terdeteksi.
 # ---------------------------------------------------------------
 # Sidebar dan navigasi
 # ---------------------------------------------------------------
-MENU = ["Dashboard", "Transaksi", "Rantai Blok", "Uji Integritas", "Laporan Keuangan"]
+MENU = ["Dashboard", "Transaksi", "Blockchain Explorer", "Uji Integritas", "Laporan Keuangan"]
 if is_bendahara:
     MENU.append("Manajemen Pengguna")
 MENU += ["Data & Ekspor", "Profil Saya", "Tentang Sistem"]
@@ -1049,7 +1038,7 @@ MENU += ["Data & Ekspor", "Profil Saya", "Tentang Sistem"]
 HALAMAN = {
     "Dashboard": halaman_dashboard,
     "Transaksi": halaman_transaksi,
-    "Rantai Blok": halaman_rantai,
+    "Blockchain Explorer": halaman_rantai,
     "Uji Integritas": halaman_uji,
     "Laporan Keuangan": halaman_laporan,
     "Manajemen Pengguna": halaman_pengguna,
@@ -1061,16 +1050,20 @@ HALAMAN = {
 if st.session_state.get("menu") not in MENU:
     st.session_state.menu = MENU[0]
 
-with st.sidebar:
-    st.markdown('<div class="brand">KasChain</div><div class="brand-sub">Sistem Kas Rantai Hash</div>',
+kol_a, kol_b, kol_c = st.columns([4, 3, 1])
+with kol_a:
+    st.markdown('<div class="topbrand">KasChain<span>Sistem Kas Rantai Hash</span></div>',
                 unsafe_allow_html=True)
+with kol_b:
     st.markdown(
-        f'<div class="user-card"><div class="nm">{html.escape(user["nama"])}</div>'
-        f'<div class="rl">{html.escape(user["username"])} &middot; {html.escape(user["role"])}</div></div>',
+        f'<div class="topuser"><b>{html.escape(user["nama"])}</b><br>'
+        f'{html.escape(user["username"])} &middot; {html.escape(user["role"])}</div>',
         unsafe_allow_html=True,
     )
-    st.radio("Menu", MENU, key="menu", label_visibility="collapsed")
-    st.divider()
+with kol_c:
     st.button("Keluar", on_click=cb_keluar)
+
+st.radio("Menu", MENU, key="menu", horizontal=True, label_visibility="collapsed")
+st.divider()
 
 HALAMAN[st.session_state.menu]()
