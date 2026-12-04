@@ -1,1 +1,1 @@
-# kaschain-uts
+python -m unittest test_blockchain -v
