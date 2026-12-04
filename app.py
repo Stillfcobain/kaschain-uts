@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 from datetime import date, timedelta
 
 import pandas as pd
@@ -96,12 +97,100 @@ def pendek(h):
 
 
 # ---------------------------------------------------------------
-# Login
+# Akun pengguna: daftar dan masuk
 # ---------------------------------------------------------------
-USERS = {
-    "bendahara": {"hash": sha("bendahara123"), "role": "Bendahara"},
-    "anggota": {"hash": sha("anggota123"), "role": "Anggota"},
-}
+USERS_FILE = "kaschain_users.json"
+KODE_BENDAHARA = "KAS2026"  # kode rahasia untuk mendaftar sebagai Bendahara
+
+
+def hash_password(password, salt_hex):
+    return hashlib.pbkdf2_hmac(
+        "sha256", password.encode(), bytes.fromhex(salt_hex), 100_000
+    ).hex()
+
+
+def buat_akun(nama, password, role):
+    salt = os.urandom(16).hex()
+    return {"nama": nama, "role": role, "salt": salt, "hash": hash_password(password, salt)}
+
+
+def simpan_users(users):
+    try:
+        with open(USERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(users, f, indent=2, ensure_ascii=False)
+    except OSError:
+        pass
+
+
+def muat_users():
+    if os.path.exists(USERS_FILE):
+        try:
+            with open(USERS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and data:
+                return data
+        except (OSError, json.JSONDecodeError):
+            pass
+    users = {
+        "bendahara": buat_akun("Bendahara Contoh", "bendahara123", "Bendahara"),
+        "anggota": buat_akun("Anggota Contoh", "anggota123", "Anggota"),
+    }
+    simpan_users(users)
+    return users
+
+
+def cb_masuk():
+    username = st.session_state.m_user.strip().lower()
+    password = st.session_state.m_pass
+    akun = muat_users().get(username)
+    if akun and hash_password(password, akun["salt"]) == akun["hash"]:
+        st.session_state.login = {"username": username, "nama": akun["nama"], "role": akun["role"]}
+    else:
+        st.session_state.pesan_masuk = ("error", "Username atau password salah.")
+
+
+def cb_daftar():
+    username = st.session_state.d_user.strip().lower()
+    nama = st.session_state.d_nama.strip()
+    pw = st.session_state.d_pass
+    pw2 = st.session_state.d_pass2
+    role = st.session_state.d_role
+    kode = st.session_state.get("d_kode", "").strip()
+    users = muat_users()
+
+    if not re.fullmatch(r"[a-z0-9_]{4,20}", username):
+        pesan = "Username 4 sampai 20 karakter, hanya huruf, angka, dan garis bawah."
+    elif username in users:
+        pesan = "Username sudah dipakai. Pilih username lain."
+    elif not nama:
+        pesan = "Nama lengkap wajib diisi."
+    elif len(pw) < 6:
+        pesan = "Password minimal 6 karakter."
+    elif pw != pw2:
+        pesan = "Konfirmasi password tidak sama."
+    elif role == "Bendahara" and kode != KODE_BENDAHARA:
+        pesan = "Kode Bendahara salah."
+    else:
+        users[username] = buat_akun(nama, pw, role)
+        simpan_users(users)
+        for k, v in (("d_user", ""), ("d_nama", ""), ("d_pass", ""), ("d_pass2", ""),
+                     ("d_kode", ""), ("d_role", "Anggota")):
+            st.session_state[k] = v
+        st.session_state.pesan_daftar = ("success", "Akun berhasil dibuat. Silakan masuk pada tab Masuk.")
+        return
+    st.session_state.pesan_daftar = ("error", pesan)
+
+
+def tampilkan_pesan(kunci):
+    pesan = st.session_state.pop(kunci, None)
+    if pesan:
+        if pesan[0] == "success":
+            st.success(pesan[1])
+        else:
+            st.error(pesan[1])
+
+
+muat_users()  # memastikan file akun ada
 
 if "login" not in st.session_state:
     st.session_state.login = None
@@ -109,15 +198,25 @@ if "login" not in st.session_state:
 if st.session_state.login is None:
     st.markdown("### KasChain")
     st.caption("Sistem pencatatan kas dengan rantai hash SHA-256")
-    username = st.text_input("Username")
-    password = st.text_input("Password", type="password")
-    if st.button("Masuk", type="primary"):
-        user_data = USERS.get(username.strip().lower())
-        if user_data and user_data["hash"] == sha(password.strip()):
-            st.session_state.login = {"nama": username.strip().lower(), "role": user_data["role"]}
-            st.rerun()
-        else:
-            st.error("Username atau password salah")
+    tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar Akun"])
+
+    with tab_masuk:
+        with st.form("form_masuk"):
+            st.text_input("Username", key="m_user")
+            st.text_input("Password", type="password", key="m_pass")
+            st.form_submit_button("Masuk", type="primary", on_click=cb_masuk)
+        tampilkan_pesan("pesan_masuk")
+
+    with tab_daftar:
+        st.text_input("Username", key="d_user", placeholder="Contoh: rizky_01")
+        st.text_input("Nama Lengkap", key="d_nama")
+        st.text_input("Password", type="password", key="d_pass")
+        st.text_input("Konfirmasi Password", type="password", key="d_pass2")
+        st.radio("Peran", ["Anggota", "Bendahara"], key="d_role", horizontal=True)
+        if st.session_state.d_role == "Bendahara":
+            st.text_input("Kode Bendahara", type="password", key="d_kode")
+        st.button("Daftar", type="primary", on_click=cb_daftar)
+        tampilkan_pesan("pesan_daftar")
     st.stop()
 
 user = st.session_state.login
