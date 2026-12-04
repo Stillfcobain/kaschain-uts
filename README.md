@@ -1,1 +1,1 @@
-python -m unittest test_blockchain -v
+kas chain uts
